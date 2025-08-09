@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -10,10 +10,10 @@ interface AlgorithmSelectorProps {
   className?: string;
 }
 
-const AlgorithmSelector: React.FC<AlgorithmSelectorProps> = ({
+const AlgorithmSelector = ({
   onSelectAlgorithm,
   className = ''
-}) => {
+}: AlgorithmSelectorProps) => {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
     new Set(['Tree Structures'])
   );

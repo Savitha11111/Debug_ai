@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useEffect } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -10,11 +10,11 @@ interface AdvancedVisualizationProps {
   className?: string;
 }
 
-const AdvancedVisualization: React.FC<AdvancedVisualizationProps> = ({
+const AdvancedVisualization = ({
   variables,
   currentOperation,
   className = ''
-}) => {
+}: AdvancedVisualizationProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   
   const visualization = useMemo(() => {

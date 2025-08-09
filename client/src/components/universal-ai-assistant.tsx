@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,13 +27,13 @@ interface UniversalAIAssistantProps {
   className?: string;
 }
 
-const UniversalAIAssistant: React.FC<UniversalAIAssistantProps> = ({
+const UniversalAIAssistant = ({
   currentStep,
   code,
   language,
   algorithmType,
   className = ''
-}) => {
+}: UniversalAIAssistantProps) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',

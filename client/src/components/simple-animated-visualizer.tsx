@@ -116,20 +116,30 @@ const SimpleAnimatedVisualizer: React.FC<SimpleAnimatedVisualizerProps> = ({
                     ))}
                   </div>
                   
-                  <div className="bg-gray-100 p-3 rounded">
-                    <div className="flex justify-center items-end space-x-1 h-20">
-                      {value.map((item: any, index: number) => (
-                        <div
-                          key={index}
-                          className={`
-                            bg-blue-500 rounded-t text-white text-xs font-bold min-w-6 flex items-end justify-center
-                            ${isAnimating ? 'animate-pulse' : ''}
-                          `}
-                          style={{ height: `${Math.max(Number(item) * 2, 10)}px` }}
-                        >
-                          {item}
-                        </div>
-                      ))}
+                  <div className="bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 p-4 rounded-lg">
+                    <div className="text-xs text-gray-500 mb-2 text-center">Bar Chart Visualization</div>
+                    <div className="flex justify-center items-end space-x-2 h-24">
+                      {value.map((item: any, index: number) => {
+                        const height = Math.max(Number(item) * 3, 15);
+                        return (
+                          <div key={index} className="flex flex-col items-center space-y-1">
+                            <div
+                              className={`
+                                rounded-t text-white text-xs font-bold min-w-8 flex items-end justify-center
+                                transition-all duration-700 ease-out shadow-md
+                                ${isAnimating 
+                                  ? 'bg-gradient-to-t from-green-500 to-green-400 scale-110' 
+                                  : 'bg-gradient-to-t from-blue-500 to-blue-400'
+                                }
+                              `}
+                              style={{ height: `${height}px` }}
+                            >
+                              {item}
+                            </div>
+                            <div className="text-xs text-gray-400">[{index}]</div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -180,18 +190,18 @@ const SimpleAnimatedVisualizer: React.FC<SimpleAnimatedVisualizerProps> = ({
         {renderCodeWithHighlight()}
       </Card>
 
-      {/* Variables */}
+      {/* Variables - Enhanced for DSA */}
       <Card className="p-4 max-h-96">
         <h4 className="text-lg font-semibold mb-4 flex items-center">
           <Zap className="w-5 h-5 mr-2 text-yellow-500" />
-          Live Variables
+          Data Structure Visualizations
           {animatingVars.size > 0 && (
-            <Badge className="ml-2 bg-green-500 text-white">
-              {animatingVars.size} updating
+            <Badge className="ml-2 bg-green-500 text-white animate-pulse">
+              {animatingVars.size} changing
             </Badge>
           )}
         </h4>
-        <div className="overflow-y-auto max-h-80">
+        <div className="overflow-y-auto max-h-80 space-y-4">
           {renderVariables()}
         </div>
       </Card>
