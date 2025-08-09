@@ -1,0 +1,162 @@
+Got it — here’s a **master prompt** you could feed into an AI code generator (like me, but in “build the whole repo” mode) to create the **AI-powered Python visual debugger** we just outlined.
+
+I’ve written it so it’s structured, explicit about tech choices, and includes both **frontend** and **backend** requirements.
+
+---
+
+## Prompt — *"AI Debugger Builder"*
+
+> **You are to build a complete full-stack project**: an AI-powered Python debugger and visualizer, similar in concept to Python Tutor but with a modern UI, readable design, and AI-assisted explanations.
+>
+> **Project Name:** PyVis-AI
+> **Goal:** Let a user paste or write Python code, execute it step-by-step in a safe sandbox, visualize the execution (stack, variables, heap), and receive AI explanations for each step.
+>
+> ---
+>
+> ### 1. Architecture
+>
+> * **Frontend:** React + TypeScript
+>
+> * **Editor:** Monaco Editor (VS Code’s editor)
+>
+> * **State management:** Zustand
+>
+> * **Data fetching:** React Query
+>
+> * **Graph rendering:** Cytoscape.js for heap object visualization
+>
+> * **Layout:** TailwindCSS + shadcn/ui components
+>
+> * **Timeline scrubber:** Custom React component
+>
+> * **Code parsing:** Tree-sitter for Python (syntax highlighting & identifier analysis)
+>
+> * **Backend Option A (default for MVP):**
+>
+>   * Browser-only execution with Pyodide (WebAssembly Python runtime)
+>   * Execution tracing via `sys.settrace` to capture step-by-step stack and heap state
+>   * No network calls, all in-browser for safety
+>   * AI explanations generated locally via API call to LLM endpoint (pass current line, diff from previous step, variables, stack frames)
+>
+> * **Backend Option B (advanced mode):**
+>
+>   * Node.js server with Python runtime in isolated Docker containers
+>   * Debugging via `debugpy` and the Debug Adapter Protocol (DAP)
+>   * WebSocket connection from frontend to debugger adapter
+>   * Supports any Python packages
+>
+> ---
+>
+> ### 2. Features
+>
+> **Code Editing**
+>
+> * Monaco Editor with:
+>
+>   * Python syntax highlighting
+>   * Inline breakpoints
+>   * Inline error messages (from static analysis)
+>   * Hover tooltips for variable previews
+>
+> **Execution Control**
+>
+> * Buttons: Run, Step Over, Step Into, Step Out, Reset
+> * Timeline scrubber with draggable handle to jump to any step
+> * Option to auto-play steps with adjustable speed
+>
+> **Visualization Panels**
+>
+> * **Call Stack**: ordered frames (function name, file, line number, locals)
+> * **Variables**: locals & globals in expandable trees
+> * **Heap Graph**: objects as nodes, references as arrows (click to highlight usage)
+>
+> **AI Assistant Panel**
+>
+> * "Explain this step" in natural language
+> * "Why is this variable X?" (traces assignment back through steps)
+> * Suggest bug fixes with diff previews
+> * Summarize entire execution in plain English
+>
+> **Static Analysis**
+>
+> * Tree-sitter parsing for identifier tracking
+> * Jedi integration for symbol resolution (if in backend mode)
+> * Basic linting with Ruff or Pyflakes
+>
+> ---
+>
+> ### 3. Data Model
+>
+> * **Step**: id, event type, file/line, stack frames, heap deltas, AI note
+> * **Frame**: function, file, line, locals (with type, preview, objectId)
+> * **Object Node**: id, type, preview, fields (map name → objectId or primitive)
+> * Store full execution trace as an array of Steps, but optimize with deltas
+>
+> ---
+>
+> ### 4. AI Integration
+>
+> * Provide LLM with:
+>
+>   * Current code line
+>   * Frame locals
+>   * Diff from previous step (variable changes, heap changes)
+> * Prompt for a **1–2 sentence** clear, beginner-friendly explanation
+> * On error: retrieve top 3 docs/snippets for that error type (RAG-style search)
+>
+> ---
+>
+> ### 5. UI/UX Requirements
+>
+> * Clean, minimalistic dark/light theme
+> * Code font: Fira Code or JetBrains Mono
+> * Variable/object views have collapsible sections
+> * Timeline scrubber visually marks breakpoints, function calls, and exceptions
+> * Heap graph supports zoom/pan, node pinning, and highlight on hover
+> * Responsive layout (works on tablet + desktop)
+>
+> ---
+>
+> ### 6. Security
+>
+> * In Pyodide mode: enforce step/time limits, catch infinite loops
+> * In backend mode: run containers with:
+>
+>   * No network access
+>   * CPU/memory quotas
+>   * Read-only temp filesystem
+>   * Auto-kill on timeout
+>
+> ---
+>
+> ### 7. Deliverables
+>
+> * `frontend/` (React app) with:
+>
+>   * Monaco Editor integration
+>   * Heap graph rendering
+>   * Timeline controls
+>   * AI panel
+> * `backend/` (optional, for server mode) with:
+>
+>   * debugpy integration
+>   * WebSocket DAP server
+>   * Container manager
+> * `shared/`:
+>
+>   * TypeScript types for Step, Frame, ObjectNode
+> * Docs: setup, run locally, deploy (browser-only + backend mode)
+>
+> ---
+>
+> **Build the entire MVP implementation, ensuring it runs locally with only the browser mode first, then optionally enables backend mode for full Python.**
+>
+> Include:
+>
+> * Example trace data for testing without running code
+> * A small sample Python file to demo visualization
+> * README with clear instructions
+
+---
+
+Do you want me to **also make a version of this prompt optimized for GPT-4.5/Claude** so it’s more likely to output a *full working repo* in one shot? That one would be structured in “do this → then that” task steps so the model streams the files in correct order.
