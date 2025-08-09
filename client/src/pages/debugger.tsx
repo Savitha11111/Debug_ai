@@ -2,7 +2,12 @@ import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import MonacoEditor from "@/components/monaco-editor";
 import TimelineScrubber from "@/components/timeline-scrubber";
-import VariablesPanel from "@/components/variables-panel";
+import RealtimeVisualizer from "@/components/real-time-visualizer";
+import SimpleAnimatedVisualizer from "@/components/simple-animated-visualizer";
+import AILineExplainer from "@/components/ai-line-explainer";
+import CallStackVisualizer from "@/components/call-stack-visualizer";
+import HeapGraphVisualizer from "@/components/heap-graph-visualizer";
+import ComplexityAnalyzer from "@/components/complexity-analyzer";
 import UniversalAIAssistant from "@/components/universal-ai-assistant";
 import ExecutionControls from "@/components/execution-controls";
 import VisualizationTabs from "@/components/visualization-tabs";
@@ -10,42 +15,37 @@ import AlgorithmSelector from "@/components/algorithm-selector";
 import { useUniversalExecutor } from "@/hooks/use-universal-executor";
 import type { ExecutionTrace } from "@shared/schema";
 
-const defaultCode = `# Segment Tree for Range Sum Queries
-class SegmentTree:
-    def __init__(self, arr):
-        self.n = len(arr)
-        self.tree = [0] * (4 * self.n)
-        self.build(arr, 0, 0, self.n - 1)
-    
-    def build(self, arr, node, start, end):
-        if start == end:
-            self.tree[node] = arr[start]
-        else:
-            mid = (start + end) // 2
-            self.build(arr, 2*node+1, start, mid)
-            self.build(arr, 2*node+2, mid+1, end)
-            self.tree[node] = self.tree[2*node+1] + self.tree[2*node+2]
-    
-    def query(self, node, start, end, l, r):
-        if r < start or end < l:
-            return 0
-        if l <= start and end <= r:
-            return self.tree[node]
-        mid = (start + end) // 2
-        return (self.query(2*node+1, start, mid, l, r) + 
-                self.query(2*node+2, mid+1, end, l, r))
+const defaultCode = `# Universal Debugger - Works with ANY algorithm!
+# Click any line to ask "Why is this written?"
+# Watch variables change in real-time
 
-# Example usage - watch the tree structure build!
-arr = [1, 3, 5, 7, 9, 11]
-seg_tree = SegmentTree(arr)
-tree = seg_tree.tree
-result = seg_tree.query(0, 0, len(arr)-1, 1, 3)
-print(f"Sum of range [1,3]: {result}")`;
+# Simple Example: Binary Search
+def binary_search(arr, target):
+    left = 0
+    right = len(arr) - 1
+    
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    
+    return -1
+
+# Try it with visual animation
+arr = [1, 3, 5, 7, 9, 11, 13, 15]
+target = 7
+result = binary_search(arr, target)
+print(f"Found {target} at index: {result}")`;
 
 export default function Debugger() {
   const [code, setCode] = useState(defaultCode);
-  const [activeTab, setActiveTab] = useState<'variables' | 'stack' | 'heap' | 'ai'>('variables');
+  const [activeTab, setActiveTab] = useState<'variables' | 'stack' | 'heap' | 'complexity' | 'ai'>('variables');
   const [showExamples, setShowExamples] = useState(false);
+  const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [isDarkMode, setIsDarkMode] = useState(() => 
     window.matchMedia('(prefers-color-scheme: dark)').matches
   );
@@ -171,26 +171,35 @@ export default function Debugger() {
           {/* Content Area */}
           <div className="flex-1 p-6 overflow-auto">
             {activeTab === 'variables' && (
-              <VariablesPanel
-                currentStep={currentStep}
-                trace={executionTrace || undefined}
+              <SimpleAnimatedVisualizer
+                variables={currentStep?.locals || {}}
+                currentLine={currentStep?.lineNumber}
+                code={code}
+                isExecuting={isExecuting}
+                onLineClick={setSelectedLine}
               />
             )}
             {activeTab === 'stack' && (
-              <Card className="p-4">
-                <h3 className="font-semibold text-sm mb-3">Call Stack</h3>
-                <div className="text-sm text-muted-foreground">
-                  Stack visualization coming soon...
-                </div>
-              </Card>
+              <CallStackVisualizer
+                currentStep={currentStep}
+                allSteps={executionTrace?.steps || []}
+                isAnimating={isExecuting}
+              />
             )}
             {activeTab === 'heap' && (
-              <Card className="p-4">
-                <h3 className="font-semibold text-sm mb-3">Heap Graph</h3>
-                <div className="text-sm text-muted-foreground">
-                  Heap visualization coming soon...
-                </div>
-              </Card>
+              <HeapGraphVisualizer
+                variables={currentStep?.locals || {}}
+                currentLine={currentStep?.lineNumber}
+                isAnimating={isExecuting}
+              />
+            )}
+            {activeTab === 'complexity' && (
+              <ComplexityAnalyzer
+                code={code}
+                currentStep={currentStep}
+                totalSteps={executionTrace?.steps?.length || 0}
+                variables={currentStep?.locals || {}}
+              />
             )}
           </div>
 
@@ -217,6 +226,21 @@ export default function Debugger() {
               <h4 className="font-medium">Execution Error</h4>
               <p className="text-sm mt-1">{error}</p>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* AI Line Explainer Popup */}
+      {selectedLine && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setSelectedLine(null)}>
+          <div onClick={(e) => e.stopPropagation()}>
+            <AILineExplainer
+              lineNumber={selectedLine}
+              code={code}
+              language={executionTrace?.language || 'python'}
+              onClose={() => setSelectedLine(null)}
+              currentVariables={currentStep?.locals || {}}
+            />
           </div>
         </div>
       )}

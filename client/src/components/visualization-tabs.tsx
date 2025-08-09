@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
 
 interface VisualizationTabsProps {
-  activeTab: 'variables' | 'stack' | 'heap' | 'ai';
-  onTabChange: (tab: 'variables' | 'stack' | 'heap' | 'ai') => void;
+  activeTab: 'variables' | 'stack' | 'heap' | 'complexity' | 'ai';
+  onTabChange: (tab: 'variables' | 'stack' | 'heap' | 'complexity' | 'ai') => void;
 }
 
 export default function VisualizationTabs({ activeTab, onTabChange }: VisualizationTabsProps) {
@@ -10,6 +10,7 @@ export default function VisualizationTabs({ activeTab, onTabChange }: Visualizat
     { id: 'variables' as const, label: 'Variables' },
     { id: 'stack' as const, label: 'Call Stack' },
     { id: 'heap' as const, label: 'Heap Graph' },
+    { id: 'complexity' as const, label: 'Complexity' },
     { id: 'ai' as const, label: 'AI Assistant' },
   ];
 

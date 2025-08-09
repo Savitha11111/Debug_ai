@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import type { ExecutionStep, ExecutionTrace } from '@shared/schema';
+import { UniversalExecutionStep } from '@/lib/universal-debugger';
 import AdvancedVisualization from './advanced-visualization';
 
 interface VariablesPanelProps {
-  currentStep?: ExecutionStep;
-  trace?: ExecutionTrace;
+  currentStep?: ExecutionStep | UniversalExecutionStep;
+  trace?: ExecutionTrace | any;
 }
 
 interface VariableItemProps {
@@ -119,8 +120,8 @@ export default function VariablesPanel({ currentStep, trace }: VariablesPanelPro
     );
   }
 
-  const locals = currentStep.locals || {};
-  const globals = currentStep.globals || {};
+  const locals = (currentStep as any)?.locals || (currentStep as any)?.variables || {};
+  const globals = (currentStep as any)?.globals || {};
   
   // Get variable changes from previous step
   const prevStep = trace?.steps[trace.currentStep - 1];

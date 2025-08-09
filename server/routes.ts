@@ -16,7 +16,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (language === 'python') {
-        // Import dynamically to avoid circular dependencies
+        // Import the Python tracer
         const { PythonTracer } = await import("./python-tracer");
         const tracer = new PythonTracer();
         const result = await tracer.trace(code);
@@ -66,6 +66,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: "Failed to generate explanation",
         explanation: "AI explanation service is temporarily unavailable. You can still use the debugger to step through your code!",
         details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  // Line-by-line explanation route
+  app.post('/api/ai/explain-line', async (req, res) => {
+    try {
+      const { code, lineNumber, language } = req.body;
+      
+      if (!code || !lineNumber) {
+        return res.status(400).json({ error: 'Code and line number are required' });
+      }
+
+      const lines = code.split('\n');
+      const targetLine = lines[lineNumber - 1];
+      
+      if (!targetLine) {
+        return res.status(400).json({ error: 'Invalid line number' });
+      }
+
+      const cohereApiKey = process.env.COHERE_API_KEY;
+      
+      if (cohereApiKey) {
+        const aiService = new CohereAIService(cohereApiKey);
+        const prompt = `Explain why this specific line of ${language} code exists and what it does:
+
+Line ${lineNumber}: ${targetLine}
+
+Context (surrounding code):
+${lines.slice(Math.max(0, lineNumber - 3), lineNumber + 2).join('\n')}
+
+Provide a clear, friendly explanation that helps someone understand why this line is written and what purpose it serves in the algorithm. Keep it simple and avoid jargon.`;
+
+        const response = await aiService.explainAlgorithm({
+          algorithm: targetLine,
+          language: language,
+          complexity: 'Line Analysis',
+          query: prompt
+        });
+        
+        res.json({ explanation: response.explanation });
+      } else {
+        res.json({ 
+          explanation: `This line (${targetLine}) is part of your ${language} code. It performs a specific operation in your algorithm.`
+        });
+      }
+      
+    } catch (error) {
+      console.error('Line explanation error:', error);
+      res.status(500).json({ 
+        error: 'Failed to explain line',
+        explanation: 'Unable to explain this line right now, but you can continue debugging!'
       });
     }
   });
