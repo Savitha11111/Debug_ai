@@ -16,7 +16,7 @@ interface CallStackVisualizerProps {
   isAnimating?: boolean;
 }
 
-const CallStackVisualizer: React.FC<CallStackVisualizerProps> = ({
+const CallStackVisualizer = ({
   currentStep,
   allSteps = [],
   isAnimating = false

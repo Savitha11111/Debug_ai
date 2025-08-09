@@ -108,13 +108,13 @@ const DSAVisualizationPanel = ({
     };
 
     const colors = getColorScheme(type);
-    const icon = type === 'heap' ? Hash : type === 'stack' ? Layers : type === 'matrix' ? Grid : BarChart;
+    const IconComponent = type === 'heap' ? Hash : type === 'stack' ? Layers : type === 'matrix' ? Grid : BarChart;
 
     return (
       <div className={`space-y-4 p-4 ${colors.bg} rounded-lg`}>
         <div className="flex items-center justify-between">
           <h4 className={`font-bold text-lg flex items-center ${colors.accent}`}>
-            <icon.type className="w-5 h-5 mr-2" />
+            <IconComponent className="w-5 h-5 mr-2" />
             {name}
           </h4>
           <Badge variant="outline">{type.toUpperCase()}[{data.length}]</Badge>

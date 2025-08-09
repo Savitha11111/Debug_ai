@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ChevronDown, ChevronRight, Code, Play } from 'lucide-react';
+import { SAMPLE_ALGORITHMS, DSA_CATEGORIES } from '@/examples/sample-algorithms';
 import { algorithmExamples, exampleCategories } from '@/lib/algorithm-examples';
 
 interface AlgorithmSelectorProps {

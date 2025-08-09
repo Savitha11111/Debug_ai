@@ -18,7 +18,7 @@ interface HeapGraphVisualizerProps {
   isAnimating?: boolean;
 }
 
-const HeapGraphVisualizer: React.FC<HeapGraphVisualizerProps> = ({
+const HeapGraphVisualizer = ({
   variables,
   currentLine,
   isAnimating = false

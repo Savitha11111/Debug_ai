@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Play, Zap, Activity, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Play, Zap, Activity, ArrowRight, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 
 interface SimpleAnimatedVisualizerProps {
   variables: Record<string, any>;
@@ -190,18 +191,42 @@ const SimpleAnimatedVisualizer: React.FC<SimpleAnimatedVisualizerProps> = ({
         {renderCodeWithHighlight()}
       </Card>
 
-      {/* Variables - Enhanced for DSA */}
-      <Card className="p-4 max-h-96">
+      {/* Enhanced DSA Variables Section */}
+      <Card className="p-4 h-full">
         <h4 className="text-lg font-semibold mb-4 flex items-center">
           <Zap className="w-5 h-5 mr-2 text-yellow-500" />
-          Data Structure Visualizations
+          Comprehensive DSA Visualizations
           {animatingVars.size > 0 && (
-            <Badge className="ml-2 bg-green-500 text-white animate-pulse">
-              {animatingVars.size} changing
+            <Badge className="ml-2 bg-gradient-to-r from-green-500 to-blue-500 text-white animate-pulse">
+              {animatingVars.size} updating
             </Badge>
           )}
         </h4>
-        <div className="overflow-y-auto max-h-80 space-y-4">
+        
+        {/* Step Controls */}
+        <div className="mb-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <button className="px-3 py-1 text-sm border rounded hover:bg-gray-50">
+                ← Back
+              </button>
+              <button className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600">
+                ▶ Play
+              </button>
+              <button className="px-3 py-1 text-sm border rounded hover:bg-gray-50">
+                Forward →
+              </button>
+              <button className="px-3 py-1 text-sm border rounded hover:bg-gray-50">
+                Reset
+              </button>
+            </div>
+            <Badge variant="outline" className="text-sm font-mono">
+              Line {currentLine || 1}
+            </Badge>
+          </div>
+        </div>
+        
+        <div className="overflow-y-auto flex-1 space-y-4">
           {renderVariables()}
         </div>
       </Card>

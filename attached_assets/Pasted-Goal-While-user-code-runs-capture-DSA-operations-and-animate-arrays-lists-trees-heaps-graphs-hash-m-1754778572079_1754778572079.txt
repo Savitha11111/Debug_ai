@@ -1,0 +1,147 @@
+Goal
+While user code runs, capture DSA operations and animate arrays/lists/trees/heaps/graphs/hash maps in a side panel—without requiring code changes (zero-config), but with an opt-in annotation API for perfect fidelity.
+
+Deliverables (PR must include)
+Runtime Instrumentation
+
+Implement an EventEmitter that outputs the standard schema (below).
+
+Zero-change mode: autopatch/wrap the platform’s common data structures
+
+Python: wrap list/dict/set/heapq/collections.deque and emit on mutate; tag file:line via sys.settrace.
+
+JS: Proxy wrappers around Array/Map/Set, plus Queue/Deque helpers; tag file:line via editor/runtime hooks.
+
+Opt-in helpers: ds.array(), ds.graph(), mark("label", value=…).
+
+Throttle to ~60–120 events/sec; batch per animation frame.
+
+Unified Event Schema (language-agnostic)
+
+json
+Copy
+Edit
+{
+  "runId": "uuid",
+  "t": 123.45,
+  "loc": {"file":"<string>","line": <int>},
+  "ds": {"id":"obj-17","kind":"array"}, 
+  "op": "swap", 
+  "args": {"i":2,"j":5},
+  "meta": {"label":"partition","group":"quicksort"}
+}
+Supported kinds: array | list | stack | queue | deque | heap | map | set | tree | graph.
+
+Common ops: set, insert, delete, swap, compare, push, pop, enqueue, dequeue, heapify, decrease_key, visit, relax, rotate, recolor, add_edge.
+
+Transport
+
+In-browser: callback or postMessage to the UI.
+
+Client–server: WebSocket endpoint ws /viz/stream/:runId.
+
+Back-pressure: drop/merge low-value events if queue grows.
+
+Visualizer UI
+
+Add a dockable panel next to the editor: <DsaVizPanel/>.
+
+Auto-select renderer by ds.kind:
+
+arrays = bar array; linked list = nodes + arrows; tree/heap = tidy tree; graph = force layout; hash map = buckets.
+
+Timeline scrubber (play/step/seek), Counters (comparisons/swaps/etc), Hypotheses (see #5), Explain (short NL summary per tick).
+
+Sync code highlight using event.loc.
+
+Recognizer (rule-based, v1)
+
+Identify common algorithms from event patterns and surface a confidence score:
+
+sorting (quick/merge/heap/bubble/insertion), BFS/DFS, Dijkstra, MST(Prim/Kruskal), heap ops, hash map variants (open addressing vs chaining).
+
+Return: {label, confidence, why: string[]}.
+
+If confidence < threshold → fall back to generic visualization.
+
+Public API for developers (opt-in)
+
+python
+Copy
+Edit
+# Python example
+from viz import ds, mark
+A = ds.array([5,3,8,1])
+mark("start_quicksort", arr=A)
+quicksort(A)
+ts
+Copy
+Edit
+// JS example
+import { ds, mark } from "@app/viz-runtime"
+const A = ds.array([5,3,8,1])
+mark("partition", { pivot: 5, range:[0,3] })
+Feature flag + Settings
+
+feature.dsaViz=true (env), per-user toggle, rate/step limits, “Events/sec” slider.
+
+Safe-mode: disable network and cap runtime time/memory.
+
+Testing & DX
+
+Include recorded traces (/fixtures/*.trace.json) for arrays, heap, BFS, Dijkstra.
+
+Unit tests for wrappers (emit correct ops), reducer (builds state from events), recognizer rules.
+
+UI tests for timeline + renderers.
+
+Perf budget: handle 5k events/min smoothly.
+
+Docs
+
+README section: how to enable, how to annotate with ds.*/mark, limits.
+
+ADR explaining design choices and how to add new DS renderers.
+
+Implementation plan (do in order)
+Create packages/viz-runtime-<lang>/ with autopatch + emitter + opt-in API.
+
+Create packages/viz-core/ with TypeScript types for Event/State and reducers to build Structure Graph + Operation Trace from events.
+
+Create packages/viz-ui/ with <DsaVizPanel/>, renderers (Array/List/Tree/Graph/Heap/Map), Timeline, Counters, Hypotheses, Explain stub.
+
+Add transport glue (postMessage or WebSocket).
+
+Implement rule-based recognizers; surface in UI.
+
+Wire to existing editor (Monaco/CodeMirror) for code-line sync.
+
+Add feature flag, settings, tests, docs.
+
+Acceptance criteria
+Paste sample algorithms and run: see live animations of data structures.
+
+Step/seek works; code highlight follows.
+
+Recognizer labels Quicksort/Mergesort/BFS/Dijkstra with ≥80% precision on fixtures.
+
+Zero-change mode works on typical list/dict/set/heapq (or Array/Map/Set) code.
+
+Opt-in ds.* yields richer visuals (marks, labels) when used.
+
+No frame drops with 5k events/min; logs clean; security caps enforced.
+
+Nice-to-have (leave stubbed if time)
+AI “Explain this step” using current line + local diffs (pluggable LLM service).
+
+Export/import .trace.json; share a permalink.
+
+Short helper prompts (use after the main one)
+“Generate the runtime wrappers for <your language> that emit the schema above. Include unit tests and a toggle to disable autopatch.”
+
+“Create <DsaVizPanel/> with renderers and a mock event source that replays /fixtures/quicksort.trace.json.”
+
+“Implement rule-based recognizers for quick/merge/heap sort + BFS/DFS/Dijkstra; return {label, confidence, why[]}.”
+
+“Wire Monaco to highlight loc from events and add timeline keyboard shortcuts (F5/F10/F11).”
+

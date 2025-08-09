@@ -4,7 +4,7 @@ import MonacoEditor from "@/components/monaco-editor";
 import TimelineScrubber from "@/components/timeline-scrubber";
 import RealtimeVisualizer from "@/components/real-time-visualizer";
 import SimpleAnimatedVisualizer from "@/components/simple-animated-visualizer";
-import DSAVisualizationPanel from "@/components/dsa-visualization-panel";
+// import DSAVisualizationPanel from "@/components/dsa-visualization-panel";
 import AILineExplainer from "@/components/ai-line-explainer";
 import CallStackVisualizer from "@/components/call-stack-visualizer";
 import HeapGraphVisualizer from "@/components/heap-graph-visualizer";
@@ -172,18 +172,12 @@ export default function Debugger() {
           {/* Content Area */}
           <div className="flex-1 p-6 overflow-auto">
             {activeTab === 'variables' && (
-              <DSAVisualizationPanel
+              <SimpleAnimatedVisualizer
                 variables={currentStep?.variables || {}}
                 currentLine={currentStep?.lineNumber}
                 code={code}
                 isExecuting={isExecuting}
                 onLineClick={setSelectedLine}
-                currentStep={currentStep}
-                allSteps={executionTrace?.steps || []}
-                onStepForward={stepForward}
-                onStepBackward={stepBackward}
-                onReset={resetExecution}
-                onPlay={() => executeCode(code)}
               />
             )}
             {activeTab === 'stack' && (
