@@ -64,7 +64,7 @@ const RealtimeVisualizer: React.FC<RealtimeVisualizerProps> = ({
             {currentLine === index + 1 && (
               <div className="ml-2 flex items-center space-x-1">
                 <Zap className="w-3 h-3 text-yellow-500 animate-pulse" />
-                <HelpCircle className="w-3 h-3 text-blue-500 hover:text-blue-700 cursor-pointer" title="Click to ask AI why this line exists" />
+                <HelpCircle className="w-3 h-3 text-blue-500 hover:text-blue-700 cursor-pointer" />
               </div>
             )}
           </div>

@@ -149,7 +149,7 @@ export default function VariablesPanel({ currentStep, trace }: VariablesPanelPro
       {/* Advanced DSA Visualization */}
       <AdvancedVisualization 
         variables={locals}
-        currentOperation={currentStep?.functionName}
+        currentOperation={(currentStep as any)?.functionName || 'main'}
       />
 
       {/* Local Variables */}

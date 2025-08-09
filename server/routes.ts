@@ -100,10 +100,16 @@ ${lines.slice(Math.max(0, lineNumber - 3), lineNumber + 2).join('\n')}
 Provide a clear, friendly explanation that helps someone understand why this line is written and what purpose it serves in the algorithm. Keep it simple and avoid jargon.`;
 
         const response = await aiService.explainAlgorithm({
-          algorithm: targetLine,
-          language: language,
-          complexity: 'Line Analysis',
-          query: prompt
+          message: `Explain this line: ${targetLine}`,
+          code: code,
+          language: language || 'python',
+          algorithmType: 'Line Analysis',
+          context: `Analyzing line ${lineNumber} in ${language} code`,
+          currentStep: {
+            lineNumber: lineNumber,
+            variables: {},
+            operation: 'line_explanation'
+          }
         });
         
         res.json({ explanation: response.explanation });

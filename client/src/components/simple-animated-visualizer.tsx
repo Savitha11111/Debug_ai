@@ -152,7 +152,7 @@ const SimpleAnimatedVisualizer: React.FC<SimpleAnimatedVisualizerProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 h-full overflow-y-auto">
       {/* Status */}
       <Card className="bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 p-4">
         <div className="flex items-center justify-between">
@@ -181,7 +181,7 @@ const SimpleAnimatedVisualizer: React.FC<SimpleAnimatedVisualizerProps> = ({
       </Card>
 
       {/* Variables */}
-      <Card className="p-4">
+      <Card className="p-4 max-h-96">
         <h4 className="text-lg font-semibold mb-4 flex items-center">
           <Zap className="w-5 h-5 mr-2 text-yellow-500" />
           Live Variables
@@ -191,7 +191,9 @@ const SimpleAnimatedVisualizer: React.FC<SimpleAnimatedVisualizerProps> = ({
             </Badge>
           )}
         </h4>
-        {renderVariables()}
+        <div className="overflow-y-auto max-h-80">
+          {renderVariables()}
+        </div>
       </Card>
     </div>
   );

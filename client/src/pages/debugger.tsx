@@ -155,7 +155,7 @@ export default function Debugger() {
               totalSteps={executionTrace?.totalSteps || 0}
               currentStep={executionTrace?.currentStep || 0}
               onStepChange={jumpToStep}
-              steps={executionTrace?.steps || []}
+              steps={(executionTrace?.steps || []) as any}
             />
           </div>
         </div>
@@ -172,7 +172,7 @@ export default function Debugger() {
           <div className="flex-1 p-6 overflow-auto">
             {activeTab === 'variables' && (
               <SimpleAnimatedVisualizer
-                variables={currentStep?.locals || {}}
+                variables={currentStep?.variables || {}}
                 currentLine={currentStep?.lineNumber}
                 code={code}
                 isExecuting={isExecuting}
@@ -188,7 +188,7 @@ export default function Debugger() {
             )}
             {activeTab === 'heap' && (
               <HeapGraphVisualizer
-                variables={currentStep?.locals || {}}
+                variables={currentStep?.variables || {}}
                 currentLine={currentStep?.lineNumber}
                 isAnimating={isExecuting}
               />
@@ -198,7 +198,7 @@ export default function Debugger() {
                 code={code}
                 currentStep={currentStep}
                 totalSteps={executionTrace?.steps?.length || 0}
-                variables={currentStep?.locals || {}}
+                variables={currentStep?.variables || {}}
               />
             )}
           </div>
@@ -239,7 +239,7 @@ export default function Debugger() {
               code={code}
               language={executionTrace?.language || 'python'}
               onClose={() => setSelectedLine(null)}
-              currentVariables={currentStep?.locals || {}}
+              currentVariables={currentStep?.variables || {}}
             />
           </div>
         </div>

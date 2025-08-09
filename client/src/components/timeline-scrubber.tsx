@@ -83,18 +83,18 @@ export default function TimelineScrubber({
           {/* Step markers */}
           {steps.map((step, index) => {
             const stepPercentage = totalSteps > 1 ? (index / (totalSteps - 1)) * 100 : 0;
-            const color = getStepColor(step.eventType);
+            const color = getStepColor(step.eventType || 'line');
             
             return (
               <div
-                key={step.id}
+                key={`step-${index}`}
                 className={`absolute top-0 w-2 h-2 rounded-full transform -translate-y-1 cursor-pointer hover:scale-125 transition-transform`}
                 style={{
                   left: `calc(${stepPercentage}% - 4px)`,
                   backgroundColor: color
                 }}
                 onClick={() => onStepChange(index)}
-                title={`Step ${index + 1}: ${step.eventType} at line ${step.lineNumber}`}
+                title={`Step ${index + 1}: ${step.eventType || 'line'} at line ${step.lineNumber}`}
                 data-testid={`step-marker-${index}`}
               />
             );
@@ -108,7 +108,7 @@ export default function TimelineScrubber({
         </span>
         {steps[currentStep] && (
           <span className="font-mono" data-testid="current-operation">
-            Line {steps[currentStep].lineNumber}: {steps[currentStep].functionName}
+            Line {steps[currentStep].lineNumber}: {(steps[currentStep] as any).functionName || 'main'}
           </span>
         )}
       </div>
