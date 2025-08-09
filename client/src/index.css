@@ -1,0 +1,162 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(0 0% 3.9%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(0 0% 3.9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(0 0% 3.9%);
+  --primary: hsl(221.2 83.2% 53.3%);
+  --primary-foreground: hsl(210 40% 98%);
+  --secondary: hsl(210 40% 96%);
+  --secondary-foreground: hsl(222.2 84% 4.9%);
+  --muted: hsl(210 40% 96%);
+  --muted-foreground: hsl(215.4 16.3% 46.9%);
+  --accent: hsl(210 40% 96%);
+  --accent-foreground: hsl(222.2 84% 4.9%);
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --border: hsl(214.3 31.8% 91.4%);
+  --input: hsl(214.3 31.8% 91.4%);
+  --ring: hsl(221.2 83.2% 53.3%);
+  --radius: 0.75rem;
+  
+  /* macOS Colors */
+  --macos-blue: hsl(211 100% 50%);
+  --macos-green: hsl(145 85% 47%);
+  --macos-red: hsl(6 78% 57%);
+  --macos-orange: hsl(28 100% 50%);
+  --macos-yellow: hsl(48 100% 50%);
+  --macos-purple: hsl(283 89% 74%);
+  --macos-gray-50: hsl(210 20% 98%);
+  --macos-gray-100: hsl(220 14% 96%);
+  --macos-gray-200: hsl(220 13% 91%);
+  --macos-gray-300: hsl(216 12% 84%);
+  --macos-gray-400: hsl(218 11% 65%);
+  --macos-gray-500: hsl(220 9% 46%);
+  --macos-gray-600: hsl(215 14% 34%);
+  --macos-gray-700: hsl(217 19% 27%);
+  --macos-gray-800: hsl(215 28% 17%);
+  --macos-gray-900: hsl(221 39% 11%);
+  --macos-gray-950: hsl(224 71% 4%);
+  
+  /* SF Pro Font Variables */
+  --font-sf-pro: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+  --font-sf-mono: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+}
+
+.dark {
+  --background: hsl(224 71% 4%);
+  --foreground: hsl(213 31% 91%);
+  --card: hsl(224 71% 4%);
+  --card-foreground: hsl(213 31% 91%);
+  --popover: hsl(224 71% 4%);
+  --popover-foreground: hsl(213 31% 91%);
+  --primary: hsl(210 40% 98%);
+  --primary-foreground: hsl(222.2 84% 4.9%);
+  --secondary: hsl(222.2 84% 4.9%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(223 47% 11%);
+  --muted-foreground: hsl(215.4 16.3% 56.9%);
+  --accent: hsl(223 47% 11%);
+  --accent-foreground: hsl(210 40% 98%);
+  --destructive: hsl(0 63% 31%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --border: hsl(223 47% 11%);
+  --input: hsl(223 47% 11%);
+  --ring: hsl(224 76% 78%);
+  
+  /* Dark mode macOS colors */
+  --macos-gray-50: hsl(224 71% 4%);
+  --macos-gray-900: hsl(210 20% 98%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sf-pro);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .macos-vibrancy {
+    backdrop-filter: blur(20px) saturate(180%);
+    background-color: rgba(255, 255, 255, 0.8);
+  }
+  
+  .dark .macos-vibrancy {
+    background-color: rgba(28, 28, 30, 0.8);
+  }
+  
+  .macos-button {
+    transition: all 0.15s cubic-bezier(0.4, 0.0, 0.2, 1);
+  }
+  
+  .macos-button:hover {
+    transform: scale(1.02);
+  }
+  
+  .macos-button:active {
+    transform: scale(0.98);
+  }
+  
+  .timeline-scrubber {
+    background: linear-gradient(90deg, hsl(var(--macos-blue)) 0%, hsl(var(--macos-green)) 50%, hsl(var(--macos-purple)) 100%);
+  }
+  
+  .execution-step {
+    transition: background-color 0.2s ease;
+  }
+  
+  .execution-step.active {
+    background-color: rgba(0, 122, 255, 0.1);
+    border-left: 3px solid hsl(var(--macos-blue));
+  }
+  
+  .graph-node {
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  
+  .graph-node:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+  }
+  
+  /* Custom scrollbar for macOS feel */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+  }
+  
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.4);
+  }
+  
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+  }
+}
