@@ -27,37 +27,42 @@ const CallStackVisualizer: React.FC<CallStackVisualizerProps> = ({
   useEffect(() => {
     if (!currentStep) return;
 
-    // Build call stack from execution steps
+    // Build call stack from execution step data
     const stack: CallFrame[] = [];
-    let depth = 0;
 
-    // Main function is always at the bottom
-    stack.push({
-      function: currentStep.functionName || 'main',
-      line: currentStep.lineNumber || 0,
-      locals: currentStep.locals || {},
-      depth: depth++
-    });
-
-    // Add nested function calls if any
-    if (currentStep.functionName && currentStep.functionName !== 'main') {
+    // Extract call stack from currentStep - it uses 'variables' not 'locals'
+    const stepVariables = currentStep.variables || {};
+    const stepCallStack = currentStep.callStack || [];
+    
+    // If we have call stack info, use it
+    if (stepCallStack.length > 0) {
+      stepCallStack.forEach((funcName: string, index: number) => {
+        stack.push({
+          function: funcName,
+          line: currentStep.lineNumber || 0,
+          locals: index === 0 ? stepVariables : {}, // Only top frame has local vars
+          depth: index
+        });
+      });
+    } else {
+      // Fallback: create main frame
       stack.push({
-        function: 'main',
-        line: 1,
-        locals: {},
-        depth: depth++
+        function: 'main()',
+        line: currentStep.lineNumber || 0,
+        locals: stepVariables,
+        depth: 0
       });
     }
 
     setCallStack(stack);
 
-    // Animate the top frame
-    if (stack.length > 0) {
+    // Animate the current frame
+    if (stack.length > 0 && isAnimating) {
       setAnimatingFrame(0);
-      const timer = setTimeout(() => setAnimatingFrame(null), 500);
+      const timer = setTimeout(() => setAnimatingFrame(null), 800);
       return () => clearTimeout(timer);
     }
-  }, [currentStep]);
+  }, [currentStep, isAnimating]);
 
   const renderStackFrame = (frame: CallFrame, index: number) => {
     const isTop = index === 0;

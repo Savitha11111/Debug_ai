@@ -31,31 +31,56 @@ const HeapGraphVisualizer: React.FC<HeapGraphVisualizerProps> = ({
     const objects: HeapObject[] = [];
     const newAnimating = new Set<string>();
 
-    // Convert variables to heap objects
+    // Only show complex objects in heap (not primitives)
     Object.entries(variables).forEach(([name, value], index) => {
-      const id = `obj_${name}`;
-      const x = 100 + (index % 3) * 120;
-      const y = 100 + Math.floor(index / 3) * 100;
+      // Skip primitive values for heap visualization
+      if (typeof value !== 'object' || value === null) return;
+      
+      const id = `heap_${name}_${index}`;
+      const x = 120 + (index % 4) * 140;
+      const y = 80 + Math.floor(index / 4) * 120;
+
+      // Determine object references
+      const refs: string[] = [];
+      if (Array.isArray(value)) {
+        // Arrays can reference other objects
+        value.forEach((item, idx) => {
+          if (typeof item === 'object' && item !== null) {
+            refs.push(`${name}[${idx}]`);
+          }
+        });
+      } else if (typeof value === 'object') {
+        // Objects can reference other objects
+        Object.keys(value).forEach(key => {
+          if (typeof value[key] === 'object' && value[key] !== null) {
+            refs.push(`${name}.${key}`);
+          }
+        });
+      }
 
       objects.push({
         id,
-        type: Array.isArray(value) ? 'array' : typeof value === 'object' ? 'object' : 'primitive',
+        type: Array.isArray(value) ? 'array' : 'object',
         value: value,
-        references: [],
+        references: refs,
         x,
         y
       });
 
-      newAnimating.add(id);
+      if (isAnimating) {
+        newAnimating.add(id);
+      }
     });
 
     setHeapObjects(objects);
     setAnimatingObjects(newAnimating);
 
-    // Clear animation after 1 second
-    const timer = setTimeout(() => setAnimatingObjects(new Set()), 1000);
-    return () => clearTimeout(timer);
-  }, [variables]);
+    // Clear animation after 1.2 seconds
+    if (isAnimating) {
+      const timer = setTimeout(() => setAnimatingObjects(new Set()), 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [variables, isAnimating]);
 
   const renderObject = (obj: HeapObject) => {
     const isAnimating = animatingObjects.has(obj.id);
