@@ -22,8 +22,10 @@ export default function MonacoEditor({
   useEffect(() => {
     if (!editorRef.current) return;
 
-    // Configure Monaco
-    monaco.languages.typescript.typescriptDefaults.setEagerModelSync(true);
+    // Disable workers completely to prevent errors
+    (window as any).MonacoEnvironment = {
+      getWorker: () => null
+    };
 
     // Create editor
     const editor = monaco.editor.create(editorRef.current, {

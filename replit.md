@@ -1,8 +1,29 @@
-# PyVis-AI - AI-Powered Python Visual Debugger
+# Advanced DSA Visualizer - Complete Algorithm Visualization Platform
 
 ## Overview
 
-PyVis-AI is a modern, AI-powered Python visual debugger that provides step-by-step code execution visualization with intelligent explanations. Similar to Python Tutor but with a contemporary interface, it allows users to paste or write Python code, execute it in a safe sandbox environment, and receive AI-assisted explanations for each execution step. The application features variable tracking, call stack visualization, heap object graphs, and an integrated AI assistant that helps users understand their code's behavior.
+The Advanced DSA Visualizer is a comprehensive platform that makes any code instantly understandable through perfect visual connections. It provides step-by-step visualization for all data structures and algorithms, from basic arrays to advanced concepts like segment trees, flow networks, neural networks, and quantum algorithms. The platform automatically detects data structures in code and provides real-time visual representations, making complex algorithms accessible to everyone.
+
+## Recent Major Enhancements (August 2025)
+
+### Universal DSA Support
+- **40+ Data Structure Detection**: Automatically recognizes and visualizes advanced structures including:
+  - Tree structures: Segment trees, Fenwick trees, Tries, Suffix trees, Decision trees
+  - Graph algorithms: Flow networks, Union-Find, Advanced pathfinding
+  - String algorithms: KMP, Suffix arrays, Pattern matching
+  - Machine Learning: Neural networks, Decision trees, Clustering
+  - Advanced algorithms: Quantum circuits, Cryptographic structures, Parallel algorithms
+
+### Enhanced Visualization Engine
+- **Smart Detection**: Analyzes variable names and structures to automatically identify data types
+- **Real-time Mapping**: Perfect code-to-visual connection with step-by-step execution
+- **Dynamic Layouts**: Optimized positioning for complex structures (circular graphs, tree hierarchies, flow networks)
+- **Interactive Elements**: Hover tooltips, clickable nodes, dynamic highlighting
+
+### Algorithm Examples Library
+- **Categorized Examples**: Pre-built implementations of complex algorithms
+- **One-click Loading**: Instantly load and visualize any algorithm
+- **Educational Focus**: Each example designed to showcase specific data structure concepts
 
 ## User Preferences
 

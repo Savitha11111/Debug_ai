@@ -3,47 +3,70 @@ import { Card } from "@/components/ui/card";
 import MonacoEditor from "@/components/monaco-editor";
 import TimelineScrubber from "@/components/timeline-scrubber";
 import VariablesPanel from "@/components/variables-panel";
-import AIAssistant from "@/components/ai-assistant";
+import UniversalAIAssistant from "@/components/universal-ai-assistant";
 import ExecutionControls from "@/components/execution-controls";
 import VisualizationTabs from "@/components/visualization-tabs";
-import { usePythonExecutor } from "@/hooks/use-python-executor";
+import AlgorithmSelector from "@/components/algorithm-selector";
+import { useUniversalExecutor } from "@/hooks/use-universal-executor";
 import type { ExecutionTrace } from "@shared/schema";
 
-const defaultCode = `# Example: Binary Search Algorithm
-def binary_search(arr, target):
-    left, right = 0, len(arr) - 1
-    while left <= right:
-        mid = (left + right) // 2
-        if arr[mid] == target:
-            return mid
-        elif arr[mid] < target:
-            left = mid + 1
+const defaultCode = `# Segment Tree for Range Sum Queries
+class SegmentTree:
+    def __init__(self, arr):
+        self.n = len(arr)
+        self.tree = [0] * (4 * self.n)
+        self.build(arr, 0, 0, self.n - 1)
+    
+    def build(self, arr, node, start, end):
+        if start == end:
+            self.tree[node] = arr[start]
         else:
-            right = mid - 1
-    return -1
+            mid = (start + end) // 2
+            self.build(arr, 2*node+1, start, mid)
+            self.build(arr, 2*node+2, mid+1, end)
+            self.tree[node] = self.tree[2*node+1] + self.tree[2*node+2]
+    
+    def query(self, node, start, end, l, r):
+        if r < start or end < l:
+            return 0
+        if l <= start and end <= r:
+            return self.tree[node]
+        mid = (start + end) // 2
+        return (self.query(2*node+1, start, mid, l, r) + 
+                self.query(2*node+2, mid+1, end, l, r))
 
-# Test the function
-numbers = [1, 3, 5, 7, 9, 11, 13, 15]
-result = binary_search(numbers, 7)
-print(f"Found at index: {result}")`;
+# Example usage - watch the tree structure build!
+arr = [1, 3, 5, 7, 9, 11]
+seg_tree = SegmentTree(arr)
+tree = seg_tree.tree
+result = seg_tree.query(0, 0, len(arr)-1, 1, 3)
+print(f"Sum of range [1,3]: {result}")`;
 
 export default function Debugger() {
   const [code, setCode] = useState(defaultCode);
   const [activeTab, setActiveTab] = useState<'variables' | 'stack' | 'heap' | 'ai'>('variables');
+  const [showExamples, setShowExamples] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => 
     window.matchMedia('(prefers-color-scheme: dark)').matches
   );
 
   const {
-    executionTrace,
+    trace: executionTrace,
     isExecuting,
     error,
     executeCode,
     stepForward,
     stepBackward,
     resetExecution,
-    jumpToStep
-  } = usePythonExecutor();
+    jumpToStep,
+    currentStep
+  } = useUniversalExecutor();
+
+  const handleSelectAlgorithm = (algorithmCode: string, name: string) => {
+    setCode(algorithmCode);
+    setShowExamples(false);
+    resetExecution();
+  };
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -75,7 +98,7 @@ export default function Debugger() {
           
           {/* App Title */}
           <h1 className="text-lg font-semibold text-macos-gray-900 dark:text-white" data-testid="app-title">
-            PyVis-AI
+            Advanced DSA Visualizer
           </h1>
           
           {/* Execution Controls */}
@@ -92,24 +115,24 @@ export default function Debugger() {
         {/* Right Controls */}
         <div className="flex items-center space-x-3">
           <button 
-            className="macos-button text-macos-gray-600 dark:text-macos-gray-400 hover:text-macos-gray-900 dark:hover:text-white"
-            data-testid="button-settings"
+            onClick={() => setShowExamples(!showExamples)}
+            className="macos-button text-macos-gray-600 dark:text-macos-gray-400 hover:text-macos-gray-900 dark:hover:text-white px-3 py-1 text-sm font-medium"
+            data-testid="button-examples"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
-          </button>
-          <button 
-            className="macos-button text-macos-gray-600 dark:text-macos-gray-400 hover:text-macos-gray-900 dark:hover:text-white"
-            data-testid="button-help"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+            {showExamples ? 'Hide Examples' : 'DSA Examples'}
           </button>
         </div>
       </header>
+
+      {/* Algorithm Examples Panel */}
+      {showExamples && (
+        <div className="border-b border-macos-gray-200 dark:border-macos-gray-800 p-4 bg-gray-50 dark:bg-gray-900">
+          <AlgorithmSelector onSelectAlgorithm={handleSelectAlgorithm} />
+        </div>
+      )}
 
       {/* Main Content Area */}
       <div className="flex-1 flex">
@@ -122,7 +145,7 @@ export default function Debugger() {
               onChange={setCode}
               language="python"
               theme={isDarkMode ? 'vs-dark' : 'vs-light'}
-              currentLine={executionTrace?.steps[executionTrace.currentStep]?.lineNumber}
+              currentLine={currentStep?.lineNumber}
             />
           </div>
           
@@ -149,7 +172,7 @@ export default function Debugger() {
           <div className="flex-1 p-6 overflow-auto">
             {activeTab === 'variables' && (
               <VariablesPanel
-                currentStep={executionTrace?.steps[executionTrace.currentStep]}
+                currentStep={currentStep}
                 trace={executionTrace || undefined}
               />
             )}
@@ -171,12 +194,13 @@ export default function Debugger() {
             )}
           </div>
 
-          {/* AI Assistant Floating Panel */}
+          {/* Universal AI Assistant */}
           {activeTab === 'ai' && (
-            <AIAssistant
-              currentStep={executionTrace?.steps[executionTrace.currentStep]}
+            <UniversalAIAssistant
+              currentStep={currentStep}
               code={code}
-              trace={executionTrace || undefined}
+              language={executionTrace?.language || 'python'}
+              algorithmType={executionTrace?.algorithmType || 'General Algorithm'}
             />
           )}
         </div>

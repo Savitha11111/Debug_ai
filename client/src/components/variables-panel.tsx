@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { ChevronRight, ChevronDown } from 'lucide-react';
 import type { ExecutionStep, ExecutionTrace } from '@shared/schema';
+import AdvancedVisualization from './advanced-visualization';
 
 interface VariablesPanelProps {
   currentStep?: ExecutionStep;
@@ -144,6 +145,12 @@ export default function VariablesPanel({ currentStep, trace }: VariablesPanelPro
 
   return (
     <div className="space-y-4" data-testid="variables-panel">
+      {/* Advanced DSA Visualization */}
+      <AdvancedVisualization 
+        variables={locals}
+        currentOperation={currentStep?.functionName}
+      />
+
       {/* Local Variables */}
       <Card className="bg-white dark:bg-macos-gray-900 shadow-macos p-4">
         <h3 className="text-sm font-semibold text-macos-gray-900 dark:text-white mb-3 flex items-center">
