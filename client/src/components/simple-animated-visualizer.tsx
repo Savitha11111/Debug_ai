@@ -195,7 +195,7 @@ const SimpleAnimatedVisualizer: React.FC<SimpleAnimatedVisualizerProps> = ({
       <Card className="p-4 h-full">
         <h4 className="text-lg font-semibold mb-4 flex items-center">
           <Zap className="w-5 h-5 mr-2 text-yellow-500" />
-          Comprehensive DSA Visualizations
+          Variables
           {animatingVars.size > 0 && (
             <Badge className="ml-2 bg-gradient-to-r from-green-500 to-blue-500 text-white animate-pulse">
               {animatingVars.size} updating

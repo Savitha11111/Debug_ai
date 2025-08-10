@@ -4,10 +4,9 @@ import MonacoEditor from "@/components/monaco-editor";
 import TimelineScrubber from "@/components/timeline-scrubber";
 import RealtimeVisualizer from "@/components/real-time-visualizer";
 import SimpleAnimatedVisualizer from "@/components/simple-animated-visualizer";
-// import DSAVisualizationPanel from "@/components/dsa-visualization-panel";
+
 import AILineExplainer from "@/components/ai-line-explainer";
-import CallStackVisualizer from "@/components/call-stack-visualizer";
-import HeapGraphVisualizer from "@/components/heap-graph-visualizer";
+
 import ComplexityAnalyzer from "@/components/complexity-analyzer";
 import UniversalAIAssistant from "@/components/universal-ai-assistant";
 import ExecutionControls from "@/components/execution-controls";
@@ -44,7 +43,7 @@ print(f"Found {target} at index: {result}")`;
 
 export default function Debugger() {
   const [code, setCode] = useState(defaultCode);
-  const [activeTab, setActiveTab] = useState<'variables' | 'stack' | 'heap' | 'complexity' | 'ai'>('variables');
+  const [activeTab, setActiveTab] = useState<'variables' | 'complexity' | 'ai'>('variables');
   const [showExamples, setShowExamples] = useState(false);
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [isDarkMode, setIsDarkMode] = useState(() => 
@@ -178,20 +177,6 @@ export default function Debugger() {
                 code={code}
                 isExecuting={isExecuting}
                 onLineClick={setSelectedLine}
-              />
-            )}
-            {activeTab === 'stack' && (
-              <CallStackVisualizer
-                currentStep={currentStep}
-                allSteps={executionTrace?.steps || []}
-                isAnimating={isExecuting}
-              />
-            )}
-            {activeTab === 'heap' && (
-              <HeapGraphVisualizer
-                variables={currentStep?.variables || {}}
-                currentLine={currentStep?.lineNumber}
-                isAnimating={isExecuting}
               />
             )}
             {activeTab === 'complexity' && (
