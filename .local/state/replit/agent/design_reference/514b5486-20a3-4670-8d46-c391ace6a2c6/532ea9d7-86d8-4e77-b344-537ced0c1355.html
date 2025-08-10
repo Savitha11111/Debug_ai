@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyVis-AI - Visual Python Debugger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'space': {
+                            900: '#0B1426',
+                            800: '#1E293B',
+                            700: '#334155',
+                            600: '#475569'
+                        },
+                        'electric': {
+                            400: '#22D3EE',
+                            500: '#06B6D4',
+                            600: '#0891B2'
+                        },
+                        'neon': {
+                            400: '#84CC16',
+                            500: '#65A30D',
+                            600: '#4D7C0F'
+                        }
+                    },
+                    fontFamily: {
+                        'code': ['JetBrains Mono', 'monospace'],
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'display': ['Space Grotesk', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'flow': 'flow 3s ease-in-out infinite',
+                        'breathe': 'breathe 4s ease-in-out infinite',
+                        'trace': 'trace 1s ease-out',
+                        'ripple': 'ripple 0.8s ease-out'
+                    },
+                    keyframes: {
+                        'pulse-glow': {
+                            '0%, 100%': { 
+                                'box-shadow': '0 0 20px rgba(34, 211, 238, 0.3)',
+                                'transform': 'scale(1)'
+                            },
+                            '50%': { 
+                                'box-shadow': '0 0 40px rgba(34, 211, 238, 0.6)',
+                                'transform': 'scale(1.02)'
+                            }
+                        },
+                        'flow': {
+                            '0%': { 'background-position': '0% 50%' },
+                            '50%': { 'background-position': '100% 50%' },
+                            '100%': { 'background-position': '0% 50%' }
+                        },
+                        'breathe': {
+                            '0%, 100%': { 'transform': 'scale(1) rotate(0deg)', 'opacity': '0.8' },
+                            '50%': { 'transform': 'scale(1.05) rotate(2deg)', 'opacity': '1' }
+                        },
+                        'trace': {
+                            '0%': { 'transform': 'scaleX(0)', 'opacity': '0' },
+                            '50%': { 'opacity': '1' },
+                            '100%': { 'transform': 'scaleX(1)', 'opacity': '0.7' }
+                        },
+                        'ripple': {
+                            '0%': { 'transform': 'scale(0)', 'opacity': '1' },
+                            '100%': { 'transform': 'scale(4)', 'opacity': '0' }
+                        }
+                    }
+                }
+            },
+            darkMode: 'class'
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+        }
+        
+        .trace-line {
+            background: linear-gradient(90deg, 
+                rgba(34, 211, 238, 0) 0%,
+                rgba(34, 211, 238, 0.8) 20%,
+                rgba(132, 204, 22, 0.9) 50%,
+                rgba(34, 211, 238, 0.8) 80%,
+                rgba(34, 211, 238, 0) 100%
+            );
+            background-size: 200% 100%;
+            animation: flow 2s linear infinite;
+        }
+        
+        .code-glow {
+            text-shadow: 0 0 10px rgba(132, 204, 22, 0.5);
+        }
+        
+        .memory-bubble {
+            background: radial-gradient(circle, 
+                rgba(124, 58, 237, 0.8) 0%,
+                rgba(168, 85, 247, 0.6) 50%,
+                rgba(124, 58, 237, 0.2) 100%
+            );
+            border-radius: 50%;
+            animation: breathe 3s ease-in-out infinite;
+        }
+        
+        .data-structure-3d {
+            background: linear-gradient(135deg,
+                rgba(34, 211, 238, 0.1) 0%,
+                rgba(124, 58, 237, 0.2) 50%,
+                rgba(248, 113, 113, 0.1) 100%
+            );
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(5deg) rotateY(-5deg);
+        }
+        
+        .flow-pattern {
+            background: linear-gradient(45deg,
+                rgba(34, 211, 238, 0.1) 0%,
+                rgba(132, 204, 22, 0.2) 25%,
+                rgba(124, 58, 237, 0.1) 50%,
+                rgba(132, 204, 22, 0.2) 75%,
+                rgba(34, 211, 238, 0.1) 100%
+            );
+            background-size: 400% 400%;
+            animation: flow 8s ease-in-out infinite;
+        }
+        
+        .active-line {
+            background: rgba(132, 204, 22, 0.2);
+            border-left: 4px solid #84CC16;
+            box-shadow: 0 0 20px rgba(132, 204, 22, 0.3);
+        }
+        
+        .hover-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hover-ripple::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(34, 211, 238, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+        
+        .hover-ripple:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-space-900 text-white font-sans min-h-screen overflow-x-hidden">
+    <!-- Header with Glowing Navigation -->
+    <header class="border-b border-electric-400/20 bg-space-800/50 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-gradient-to-br from-electric-400 to-purple-500 rounded-xl animate-pulse-glow flex items-center justify-center">
+                        <i class="fas fa-cube text-white text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-display font-bold bg-gradient-to-r from-electric-400 to-neon-400 bg-clip-text text-transparent">
+                        PyVis-AI
+                    </h1>
+                    <span class="px-3 py-1 bg-purple-500/20 rounded-full text-xs font-medium text-purple-300 border border-purple-500/30">
+                        Visual Debugger
+                    </span>
+                </div>
+                
+                <nav class="flex items-center space-x-6">
+                    <button class="hover-ripple px-4 py-2 rounded-lg bg-electric-500/20 hover:bg-electric-500/30 transition-all duration-300 border border-electric-500/30">
+                        <i class="fas fa-play mr-2"></i>Run
+                    </button>
+                    <button class="hover-ripple px-4 py-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 transition-all duration-300 border border-purple-500/30">
+                        <i class="fas fa-step-forward mr-2"></i>Step
+                    </button>
+                    <button class="hover-ripple px-4 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 transition-all duration-300 border border-red-500/30">
+                        <i class="fas fa-stop mr-2"></i>Stop
+                    </button>
+                    
+                    <div class="w-px h-6 bg-gray-600"></div>
+                    
+                    <button class="hover-ripple p-2 rounded-lg hover:bg-white/10 transition-all duration-300">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Layout -->
+    <div class="flex h-[calc(100vh-80px)]">
+        
+        <!-- Code Editor Panel -->
+        <div class="w-1/2 flex flex-col border-r border-electric-400/20">
+            <!-- Editor Header -->
+            <div class="flex items-center justify-between p-4 border-b border-electric-400/20 bg-space-800/30">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-file-code text-electric-400"></i>
+                    <span class="font-medium">main.py</span>
+                    <div class="w-2 h-2 bg-neon-400 rounded-full animate-pulse"></div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs text-gray-400">Line 15, Col 8</span>
+                    <button class="hover-ripple p-1.5 rounded hover:bg-white/10 transition-all duration-300">
+                        <i class="fas fa-expand-arrows-alt text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Monaco Editor Area with Trace Overlays -->
+            <div class="flex-1 relative bg-space-900 font-code text-sm leading-relaxed overflow-hidden">
+                <!-- @COMPONENT: MonacoEditor [Python syntax highlighting, breakpoints, trace visualization] -->
+                <div class="absolute inset-0 p-4">
+                    <!-- Line numbers with trace indicators -->
+                    <div class="flex">
+                        <div class="w-16 text-right text-gray-500 select-none space-y-1 pr-4">
+                            <div class="h-6 flex items-center justify-end">1</div>
+                            <div class="h-6 flex items-center justify-end">2</div>
+                            <div class="h-6 flex items-center justify-end">3</div>
+                            <div class="h-6 flex items-center justify-end">4</div>
+                            <div class="h-6 flex items-center justify-end relative">
+                                5
+                                <div class="absolute -right-2 w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                            </div>
+                            <div class="h-6 flex items-center justify-end">6</div>
+                            <div class="h-6 flex items-center justify-end">7</div>
+                            <div class="h-6 flex items-center justify-end">8</div>
+                            <div class="h-6 flex items-center justify-end">9</div>
+                            <div class="h-6 flex items-center justify-end">10</div>
+                            <div class="h-6 flex items-center justify-end">11</div>
+                            <div class="h-6 flex items-center justify-end">12</div>
+                            <div class="h-6 flex items-center justify-end">13</div>
+                            <div class="h-6 flex items-center justify-end">14</div>
+                            <div class="h-6 flex items-center justify-end active-line rounded-l">15</div>
+                            <div class="h-6 flex items-center justify-end">16</div>
+                            <div class="h-6 flex items-center justify-end">17</div>
+                        </div>
+                        
+                        <!-- Code content with trace effects -->
+                        <div class="flex-1 space-y-1 relative">
+                            <!-- Flowing trace line overlay -->
+                            <div class="absolute top-[14*24px] left-0 right-0 h-0.5 trace-line z-10"></div>
+                            
+                            <div class="h-6 text-purple-400">def <span class="text-neon-400">bubble_sort</span>(<span class="text-electric-400">arr</span>):</div>
+                            <div class="h-6 ml-4 text-gray-300">n = <span class="text-orange-400">len</span>(<span class="text-electric-400">arr</span>)</div>
+                            <div class="h-6 ml-4 text-purple-400">for <span class="text-electric-400">i</span> <span class="text-purple-400">in</span> <span class="text-orange-400">range</span>(<span class="text-electric-400">n</span>):</div>
+                            <div class="h-6 ml-8 text-purple-400">for <span class="text-electric-400">j</span> <span class="text-purple-400">in</span> <span class="text-orange-400">range</span>(<span class="text-yellow-400">0</span>, <span class="text-electric-400">n</span> - <span class="text-electric-400">i</span> - <span class="text-yellow-400">1</span>):</div>
+                            <div class="h-6 ml-12 text-purple-400">if <span class="text-electric-400">arr</span>[<span class="text-electric-400">j</span>] > <span class="text-electric-400">arr</span>[<span class="text-electric-400">j</span> + <span class="text-yellow-400">1</span>]:</div>
+                            <div class="h-6 ml-16 text-gray-300 opacity-60"># Swap elements</div>
+                            <div class="h-6 ml-16 text-electric-400">arr</div>
+                            <div class="h-6"></div>
+                            <div class="h-6 text-gray-300"># Test the algorithm</div>
+                            <div class="h-6 text-electric-400">data</span> = [<span class="text-yellow-400">64</span>, <span class="text-yellow-400">34</span>, <span class="text-yellow-400">25</span>, <span class="text-yellow-400">12</span>, <span class="text-yellow-400">22</span>, <span class="text-yellow-400">11</span>, <span class="text-yellow-400">90</span>]</div>
+                            <div class="h-6 text-orange-400">print</span>(<span class="text-green-400">"Original array:"</span>, <span class="text-electric-400">data</span>)</div>
+                            <div class="h-6"></div>
+                            <div class="h-6 text-orange-400">bubble_sort</span>(<span class="text-electric-400">data</span>)</div>
+                            <div class="h-6 text-orange-400">print</span>(<span class="text-green-400">"Sorted array:"</span>, <span class="text-electric-400">data</span>)</div>
+                            <div class="h-6 code-glow bg-neon-400/10 rounded px-2 border-l-4 border-neon-400">result = <span class="text-electric-400">data</span>[<span class="text-yellow-400">0</span>] + <span class="text-electric-400">data</span>[-<span class="text-yellow-400">1</span>] <span class="text-gray-400"># Current execution line</span></div>
+                            <div class="h-6 text-orange-400">print</span>(<span class="text-green-400">"Sum of first and last:"</span>, <span class="text-electric-400">result</span>)</div>
+                            <div class="h-6 text-purple-400">return <span class="text-electric-400">result</span></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: MonacoEditor -->
+                
+                <!-- Floating execution trace particles -->
+                <div class="absolute inset-0 pointer-events-none">
+                    <div class="absolute top-[360px] left-[200px] w-3 h-3 bg-neon-400 rounded-full animate-ping opacity-75"></div>
+                    <div class="absolute top-[360px] left-[220px] w-2 h-2 bg-electric-400 rounded-full animate-pulse delay-150"></div>
+                    <div class="absolute top-[360px] left-[240px] w-1 h-1 bg-purple-400 rounded-full animate-pulse delay-300"></div>
+                </div>
+            </div>
+            
+            <!-- Execution Timeline -->
+            <div class="h-20 border-t border-electric-400/20 bg-space-800/30 p-4">
+                <!-- @COMPONENT: ExecutionTimeline [Scrubber with step visualization] -->
+                <div class="flex items-center space-x-4 h-full">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-gray-400">Step</span>
+                        <span class="text-lg font-code text-neon-400 font-bold">15</span>
+                        <span class="text-xs text-gray-400">of 42</span>
+                    </div>
+                    
+                    <!-- Timeline scrubber -->
+                    <div class="flex-1 relative h-8 flex items-center">
+                        <div class="w-full h-2 bg-space-700 rounded-full relative overflow-hidden">
+                            <div class="absolute inset-0 flow-pattern opacity-30"></div>
+                            <div class="absolute left-0 top-0 h-full bg-gradient-to-r from-electric-400 to-neon-400 rounded-full" style="width: 36%"></div>
+                            
+                            <!-- Step markers -->
+                            <div class="absolute top-0 h-full flex items-center justify-between w-full px-1">
+                                <div class="w-1 h-4 bg-purple-400 rounded opacity-60"></div>
+                                <div class="w-1 h-6 bg-red-400 rounded animate-pulse"></div>
+                                <div class="w-1 h-4 bg-purple-400 rounded opacity-60"></div>
+                                <div class="w-1 h-4 bg-purple-400 rounded opacity-60"></div>
+                                <div class="w-1 h-5 bg-yellow-400 rounded opacity-80"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Current position indicator -->
+                        <div class="absolute bg-neon-400 w-4 h-4 rounded-full border-2 border-space-900 animate-pulse-glow" style="left: 36%; transform: translateX(-50%)"></div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <button class="hover-ripple p-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 transition-all duration-300">
+                            <i class="fas fa-play text-xs"></i>
+                        </button>
+                        <span class="text-xs text-gray-400">Auto-play</span>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ExecutionTimeline -->
+            </div>
+        </div>
+        
+        <!-- Right Panel - Visualization -->
+        <div class="w-1/2 flex flex-col">
+            
+            <!-- Visualization Tabs -->
+            <div class="flex border-b border-electric-400/20 bg-space-800/30">
+                <button class="px-6 py-3 text-sm font-medium bg-electric-500/20 text-electric-400 border-b-2 border-electric-400 hover-ripple">
+                    <i class="fas fa-layer-group mr-2"></i>Stack & Variables
+                </button>
+                <button class="px-6 py-3 text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300">
+                    <i class="fas fa-project-diagram mr-2"></i>Heap Graph
+                </button>
+                <button class="px-6 py-3 text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300">
+                    <i class="fas fa-memory mr-2"></i>Memory
+                </button>
+                <button class="px-6 py-3 text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-300">
+                    <i class="fas fa-robot mr-2"></i>AI Assistant
+                </button>
+            </div>
+            
+            <div class="flex-1 flex">
+                <!-- Stack and Variables Panel -->
+                <div class="w-3/5 p-6 space-y-6 overflow-y-auto">
+                    <!-- @COMPONENT: CallStack [Function call hierarchy with 3D styling] -->
+                    <div class="glass-panel rounded-xl p-4 data-structure-3d">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-layer-group text-electric-400 mr-2"></i>
+                            Call Stack
+                        </h3>
+                        
+                        <div class="space-y-3">
+                            <div class="bg-neon-400/20 border border-neon-400/30 rounded-lg p-3 animate-pulse-glow">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-code text-neon-400 font-medium">bubble_sort</div>
+                                        <div class="text-xs text-gray-400">main.py:15</div>
+                                    </div>
+                                    <div class="w-2 h-2 bg-neon-400 rounded-full animate-pulse"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-purple-500/10 border border-purple-500/20 rounded-lg p-3 opacity-60">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <div class="font-code text-purple-300 font-medium">__main__</div>
+                                        <div class="text-xs text-gray-400">main.py:13</div>
+                                    </div>
+                                    <div class="w-2 h-2 bg-purple-400 rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: CallStack -->
+                    
+                    <!-- @COMPONENT: VariablesPanel [Interactive variable explorer with glowing effects] -->
+                    <div class="glass-panel rounded-xl p-4">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-cube text-purple-400 mr-2"></i>
+                            Variables
+                        </h3>
+                        
+                        <div class="space-y-3 font-code text-sm">
+                            <!-- Local Variables -->
+                            <div>
+                                <div class="text-electric-400 font-medium mb-2 flex items-center">
+                                    <i class="fas fa-chevron-down mr-1 text-xs"></i>
+                                    Local Variables
+                                </div>
+                                <div class="ml-4 space-y-2">
+                                    <div class="flex items-center justify-between p-2 bg-space-700/50 rounded-lg hover:bg-space-700 transition-all duration-300 group">
+                                        <span class="text-electric-400">arr</span>
+                                        <span class="text-gray-300 group-hover:text-white transition-colors duration-300">[11, 12, 22, 25, 34, 64, 90]</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 bg-space-700/50 rounded-lg hover:bg-space-700 transition-all duration-300 group">
+                                        <span class="text-electric-400">i</span>
+                                        <span class="text-yellow-400 group-hover:text-yellow-300 transition-colors duration-300">6</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 bg-neon-400/10 border border-neon-400/30 rounded-lg animate-breathe">
+                                        <span class="text-electric-400">j</span>
+                                        <span class="text-yellow-400 code-glow">0</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 bg-space-700/50 rounded-lg hover:bg-space-700 transition-all duration-300 group">
+                                        <span class="text-electric-400">n</span>
+                                        <span class="text-yellow-400 group-hover:text-yellow-300 transition-colors duration-300">7</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Global Variables -->
+                            <div>
+                                <div class="text-purple-400 font-medium mb-2 flex items-center">
+                                    <i class="fas fa-chevron-down mr-1 text-xs"></i>
+                                    Global Variables
+                                </div>
+                                <div class="ml-4 space-y-2">
+                                    <div class="flex items-center justify-between p-2 bg-space-700/50 rounded-lg hover:bg-space-700 transition-all duration-300 group">
+                                        <span class="text-purple-400">data</span>
+                                        <span class="text-gray-300 group-hover:text-white transition-colors duration-300">[11, 12, 22, 25, 34, 64, 90]</span>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+                                        <span class="text-purple-400">result</span>
+                                        <span class="text-orange-400">101 <span class="text-xs text-gray-500">(11 + 90)</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: VariablesPanel -->
+                    
+                    <!-- @COMPONENT: ExecutionStats [Flowing performance visualization] -->
+                    <div class="glass-panel rounded-xl p-4">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center">
+                            <i class="fas fa-chart-line text-neon-400 mr-2"></i>
+                            Performance Flow
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <!-- Execution time flow -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Execution Time</span>
+                                    <span class="text-neon-400 font-code">0.023s</span>
+                                </div>
+                                <div class="h-2 bg-space-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-neon-400 to-electric-400 rounded-full animate-flow" style="width: 23%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Memory usage flow -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Memory Usage</span>
+                                    <span class="text-purple-400 font-code">2.1 KB</span>
+                                </div>
+                                <div class="h-2 bg-space-700 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full animate-flow" style="width: 15%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Function calls -->
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Function Calls</span>
+                                    <span class="text-electric-400 font-code">42</span>
+                                </div>
+                                <div class="flex space-x-1">
+                                    <!-- Memory usage bubbles -->
+                                    <div class="memory-bubble w-3 h-3" style="animation-delay: 0s;"></div>
+                                    <div class="memory-bubble w-4 h-4" style="animation-delay: 0.5s;"></div>
+                                    <div class="memory-bubble w-2 h-2" style="animation-delay: 1s;"></div>
+                                    <div class="memory-bubble w-3 h-3" style="animation-delay: 1.5s;"></div>
+                                    <div class="memory-bubble w-2 h-2" style="animation-delay: 2s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: ExecutionStats -->
+                </div>
+                
+                <!-- AI Assistant Panel -->
+                <div class="w-2/5 border-l border-electric-400/20 bg-space-800/20 backdrop-blur-sm">
+                    <!-- @COMPONENT: AIAssistant [Natural language explanations with flowing animations] -->
+                    <div class="h-full flex flex-col">
+                        <div class="p-4 border-b border-electric-400/20">
+                            <h3 class="text-lg font-semibold flex items-center">
+                                <i class="fas fa-robot text-purple-400 mr-2 animate-pulse"></i>
+                                AI Assistant
+                            </h3>
+                        </div>
+                        
+                        <div class="flex-1 p-4 space-y-4 overflow-y-auto">
+                            <!-- Current explanation -->
+                            <div class="bg-purple-500/10 border border-purple-500/20 rounded-xl p-4 animate-breathe">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-lightbulb text-white text-sm"></i>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="text-sm font-medium text-purple-300">Current Step Explanation</div>
+                                        <p class="text-sm text-gray-300 leading-relaxed">
+                                            We're now calculating the sum of the first and last elements of the sorted array. 
+                                            The variable <span class="text-electric-400 font-code">data[0]</span> contains <span class="text-neon-400">11</span> (smallest) 
+                                            and <span class="text-electric-400 font-code">data[-1]</span> contains <span class="text-neon-400">90</span> (largest).
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Variable trace -->
+                            <div class="bg-electric-500/10 border border-electric-500/20 rounded-xl p-4">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-electric-400 to-cyan-400 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-search text-white text-sm"></i>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="text-sm font-medium text-electric-300">Variable Trace</div>
+                                        <p class="text-sm text-gray-300 leading-relaxed">
+                                            The <span class="text-electric-400 font-code">result</span> variable is being assigned the value 
+                                            <span class="text-neon-400 font-code">101</span> from the addition operation.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Suggested improvements -->
+                            <div class="bg-neon-400/10 border border-neon-400/20 rounded-xl p-4">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-neon-400 to-green-400 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <i class="fas fa-magic text-white text-sm"></i>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="text-sm font-medium text-neon-300">Creative Suggestion</div>
+                                        <p class="text-sm text-gray-300 leading-relaxed">
+                                            Try using <span class="text-neon-400 font-code">min(data) + max(data)</span> 
+                                            for a more expressive approach that clearly shows intent.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- AI Input -->
+                        <div class="p-4 border-t border-electric-400/20">
+                            <div class="flex space-x-2">
+                                <input type="text" 
+                                       placeholder="Ask me about this step..." 
+                                       class="flex-1 bg-space-700 border border-electric-400/20 rounded-lg px-3 py-2 text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-electric-400/50 focus:border-electric-400/50 transition-all duration-300">
+                                <button class="hover-ripple p-2 bg-electric-500/20 hover:bg-electric-500/30 rounded-lg border border-electric-500/30 transition-all duration-300">
+                                    <i class="fas fa-paper-plane text-electric-400"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AIAssistant -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Visual Effects -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- Flowing particle system -->
+        <div class="absolute top-1/4 left-1/4 w-1 h-1 bg-electric-400 rounded-full animate-ping opacity-20"></div>
+        <div class="absolute top-1/2 right-1/3 w-2 h-2 bg-purple-400 rounded-full animate-pulse opacity-30 delay-1000"></div>
+        <div class="absolute bottom-1/3 left-1/2 w-1 h-1 bg-neon-400 rounded-full animate-ping opacity-20 delay-2000"></div>
+        
+        <!-- Background flow patterns -->
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-electric-400/10 via-transparent to-purple-400/10 animate-flow"></div>
+        </div>
+    </div>
+    
+    <script>
+        // TODO: Implement real-time code tracing with sys.settrace integration
+        // TODO: Add WebSocket connection for backend debugging mode  
+        // TODO: Implement interactive heap graph with Cytoscape.js
+        // TODO: Add AI explanation API integration
+        // TODO: Implement timeline scrubber interaction
+        // TODO: Add breakpoint management system
+        // TODO: Implement step-by-step execution controls
+        // TODO: Add export functionality for debugging sessions
+        
+        // Simulated interaction effects
+        (function() {
+            // Add ripple effects to interactive elements
+            document.querySelectorAll('.hover-ripple').forEach(element => {
+                element.addEventListener('click', function(e) {
+                    const rect = element.getBoundingClientRect();
+                    const ripple = document.createElement('div');
+                    ripple.className = 'absolute bg-electric-400/30 rounded-full animate-ripple pointer-events-none';
+                    ripple.style.width = ripple.style.height = '20px';
+                    ripple.style.left = (e.clientX - rect.left - 10) + 'px';
+                    ripple.style.top = (e.clientY - rect.top - 10) + 'px';
+                    
+                    const container = element.querySelector('.relative') || element;
+                    container.style.position = 'relative';
+                    container.appendChild(ripple);
+                    
+                    setTimeout(() => ripple.remove(), 800);
+                });
+            });
+            
+            // Simulate trace line animation on step
+            let traceStep = 15;
+            setInterval(() => {
+                const traceLine = document.querySelector('.trace-line');
+                if (traceLine) {
+                    traceLine.style.animationDelay = '0s';
+                }
+            }, 3000);
+            
+            // Dynamic variable value updates
+            setInterval(() => {
+                const resultValue = document.querySelector('.text-orange-400');
+                if (resultValue && Math.random() > 0.7) {
+                    resultValue.style.textShadow = '0 0 10px rgba(249, 115, 22, 0.8)';
+                    setTimeout(() => {
+                        resultValue.style.textShadow = '';
+                    }, 500);
+                }
+            }, 2000);
+        })();
+    </script>
+</body>
+</html>

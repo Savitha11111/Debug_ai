@@ -1,0 +1,682 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyVis-AI - Ultimate Visual DSA System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563EB',
+                        secondary: '#7C3AED',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        error: '#EF4444',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        'mono': ['JetBrains Mono', 'monospace'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-gentle': 'bounce 2s infinite',
+                        'fade-in': 'fadeIn 0.3s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .code-line:hover {
+            background-color: rgba(37, 99, 235, 0.1);
+            cursor: pointer;
+        }
+        
+        .interactive-element {
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .interactive-element:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .explanation-bubble {
+            animation: fadeIn 0.3s ease-out;
+            backdrop-filter: blur(10px);
+        }
+        
+        .timeline-marker {
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-marker:hover {
+            transform: scale(1.2);
+        }
+        
+        .visualization-node {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .visualization-node:hover {
+            transform: scale(1.1);
+            filter: brightness(1.1);
+        }
+        
+        .ai-thinking {
+            animation: pulse-slow 2s infinite;
+        }
+        
+        .resizer {
+            cursor: col-resize;
+            background: linear-gradient(90deg, transparent 40%, #64748B 50%, transparent 60%);
+        }
+        
+        .resizer:hover {
+            background: linear-gradient(90deg, transparent 30%, #2563EB 50%, transparent 70%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans overflow-hidden">
+    <!-- Main Application Container -->
+    <div class="h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-code text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-gray-900">PyVis-AI</h1>
+                </div>
+                <div class="hidden md:flex items-center space-x-1 bg-gray-100 rounded-lg p-1">
+                    <button class="px-3 py-1 bg-white text-gray-700 rounded-md text-sm font-medium shadow-sm">Visual Mode</button>
+                    <button class="px-3 py-1 text-gray-500 rounded-md text-sm font-medium hover:text-gray-700">Debug Mode</button>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <!-- Execution Controls -->
+                <div class="flex items-center space-x-2">
+                    <button class="interactive-element bg-success text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 hover:bg-green-600">
+                        <i class="fas fa-play text-sm"></i>
+                        <span>Run</span>
+                    </button>
+                    <button class="interactive-element bg-primary text-white px-3 py-2 rounded-lg hover:bg-blue-600">
+                        <i class="fas fa-step-forward text-sm"></i>
+                    </button>
+                    <button class="interactive-element bg-warning text-white px-3 py-2 rounded-lg hover:bg-yellow-600">
+                        <i class="fas fa-pause text-sm"></i>
+                    </button>
+                    <button class="interactive-element bg-gray-600 text-white px-3 py-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-stop text-sm"></i>
+                    </button>
+                </div>
+                
+                <!-- AI Status -->
+                <div class="flex items-center space-x-2 bg-secondary/10 px-3 py-2 rounded-lg">
+                    <div class="w-2 h-2 bg-success rounded-full ai-thinking"></div>
+                    <span class="text-sm font-medium text-secondary">AI Ready</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex">
+            <!-- Left Panel - Code Editor -->
+            <div class="w-1/2 flex flex-col border-r border-gray-200 bg-white">
+                <!-- Code Editor Header -->
+                <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between bg-gray-50">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-file-code text-gray-500"></i>
+                        <span class="text-sm font-medium text-gray-700">main.py</span>
+                        <span class="text-xs text-gray-500">• Modified</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="text-gray-500 hover:text-gray-700 text-sm">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <button class="text-gray-500 hover:text-gray-700 text-sm">
+                            <i class="fas fa-expand-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Monaco Editor Container -->
+                <div class="flex-1 relative" data-mock="true">
+                    <!-- @COMPONENT: MonacoEditor [code, language, theme, onCodeChange] -->
+                    <div class="h-full bg-gray-900 text-gray-100 font-mono text-sm p-4 overflow-auto">
+                        <!-- Line Numbers -->
+                        <div class="flex">
+                            <div class="w-8 text-gray-500 select-none">
+                                <div>1</div>
+                                <div>2</div>
+                                <div>3</div>
+                                <div>4</div>
+                                <div>5</div>
+                                <div>6</div>
+                                <div>7</div>
+                                <div>8</div>
+                                <div>9</div>
+                                <div>10</div>
+                                <div>11</div>
+                                <div>12</div>
+                                <div>13</div>
+                                <div>14</div>
+                            </div>
+                            
+                            <!-- Code Content -->
+                            <div class="flex-1 ml-4">
+                                <div class="code-line interactive-element" data-line="1">
+                                    <span class="text-purple-400">def</span> <span class="text-blue-300">bubble_sort</span><span class="text-gray-300">(</span><span class="text-orange-300">arr</span><span class="text-gray-300">):</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="2">
+                                    <span class="ml-4 text-gray-400"># Get length of array</span>
+                                </div>
+                                <div class="code-line interactive-element bg-primary/20 border-l-2 border-primary" data-line="3">
+                                    <span class="ml-4 text-orange-300">n</span> <span class="text-gray-300">=</span> <span class="text-blue-300">len</span><span class="text-gray-300">(</span><span class="text-orange-300">arr</span><span class="text-gray-300">)</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="4">
+                                    <span class="ml-4 text-gray-400"># Traverse through all elements</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="5">
+                                    <span class="ml-4 text-purple-400">for</span> <span class="text-orange-300">i</span> <span class="text-purple-400">in</span> <span class="text-blue-300">range</span><span class="text-gray-300">(</span><span class="text-orange-300">n</span><span class="text-gray-300">):</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="6">
+                                    <span class="ml-8 text-gray-400"># Last i elements already sorted</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="7">
+                                    <span class="ml-8 text-purple-400">for</span> <span class="text-orange-300">j</span> <span class="text-purple-400">in</span> <span class="text-blue-300">range</span><span class="text-gray-300">(</span><span class="text-green-300">0</span><span class="text-gray-300">,</span> <span class="text-orange-300">n</span><span class="text-gray-300">-</span><span class="text-orange-300">i</span><span class="text-gray-300">-</span><span class="text-green-300">1</span><span class="text-gray-300">):</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="8">
+                                    <span class="ml-12 text-gray-400"># Swap if current > next</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="9">
+                                    <span class="ml-12 text-purple-400">if</span> <span class="text-orange-300">arr</span><span class="text-gray-300">[</span><span class="text-orange-300">j</span><span class="text-gray-300">]</span> <span class="text-gray-300">></span> <span class="text-orange-300">arr</span><span class="text-gray-300">[</span><span class="text-orange-300">j</span><span class="text-gray-300">+</span><span class="text-green-300">1</span><span class="text-gray-300">]:</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="10">
+                                    <span class="ml-16 text-orange-300">arr</span><span class="text-gray-300">[</span><span class="text-orange-300">j</span><span class="text-gray-300">],</span> <span class="text-orange-300">arr</span><span class="text-gray-300">[</span><span class="text-orange-300">j</span><span class="text-gray-300">+</span><span class="text-green-300">1</span><span class="text-gray-300">]</span> <span class="text-gray-300">=</span> <span class="text-orange-300">arr</span><span class="text-gray-300">[</span><span class="text-orange-300">j</span><span class="text-gray-300">+</span><span class="text-green-300">1</span><span class="text-gray-300">],</span> <span class="text-orange-300">arr</span><span class="text-gray-300">[</span><span class="text-orange-300">j</span><span class="text-gray-300">]</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="11">
+                                    <span class="ml-4 text-purple-400">return</span> <span class="text-orange-300">arr</span>
+                                </div>
+                                <div class="code-line" data-line="12"></div>
+                                <div class="code-line interactive-element" data-line="13">
+                                    <span class="text-gray-400"># Test the algorithm</span>
+                                </div>
+                                <div class="code-line interactive-element" data-line="14">
+                                    <span class="text-orange-300">data</span> <span class="text-gray-300">=</span> <span class="text-gray-300">[</span><span class="text-green-300">64</span><span class="text-gray-300">,</span> <span class="text-green-300">34</span><span class="text-gray-300">,</span> <span class="text-green-300">25</span><span class="text-gray-300">,</span> <span class="text-green-300">12</span><span class="text-gray-300">,</span> <span class="text-green-300">22</span><span class="text-gray-300">,</span> <span class="text-green-300">11</span><span class="text-gray-300">,</span> <span class="text-green-300">90</span><span class="text-gray-300">]</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: MonacoEditor -->
+
+                    <!-- Interactive Overlays for Explanations -->
+                    <div class="absolute inset-0 pointer-events-none">
+                        <!-- Example explanation bubble for clicked line -->
+                        <div class="explanation-bubble absolute top-16 left-32 bg-white/95 border border-gray-200 rounded-lg shadow-lg p-4 max-w-xs pointer-events-auto animate-fade-in">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-robot text-white text-sm"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 text-sm mb-1">Why len(arr)?</h4>
+                                    <p class="text-sm text-gray-700 leading-relaxed">
+                                        We need to know how many elements to sort. <code class="bg-gray-100 px-1 rounded">len(arr)</code> returns the array size, which determines our loop iterations.
+                                    </p>
+                                    <div class="flex items-center justify-between mt-3">
+                                        <button class="text-xs text-secondary hover:text-purple-700 font-medium">Learn More</button>
+                                        <button class="text-xs text-gray-500 hover:text-gray-700">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Scrubber -->
+                <div class="border-t border-gray-200 p-4 bg-gray-50">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm font-medium text-gray-700">Execution Timeline</span>
+                        <div class="flex-1 relative">
+                            <!-- Timeline Track -->
+                            <div class="h-2 bg-gray-200 rounded-full relative">
+                                <div class="h-2 bg-primary rounded-full" style="width: 35%;"></div>
+                                <!-- Timeline Markers -->
+                                <div class="timeline-marker absolute top-0 left-0 w-4 h-4 bg-success rounded-full -mt-1 -ml-2 border-2 border-white shadow"></div>
+                                <div class="timeline-marker absolute top-0 left-1/4 w-3 h-3 bg-warning rounded-full -mt-0.5 -ml-1.5"></div>
+                                <div class="timeline-marker absolute top-0 left-1/3 w-3 h-3 bg-primary rounded-full -mt-0.5 -ml-1.5"></div>
+                                <!-- Current Position -->
+                                <div class="absolute top-0 bg-secondary w-4 h-4 rounded-full -mt-1 -ml-2 border-2 border-white shadow cursor-pointer" style="left: 35%;"></div>
+                            </div>
+                            
+                            <!-- Step Labels -->
+                            <div class="flex justify-between mt-2 text-xs text-gray-500">
+                                <span>Start</span>
+                                <span>Loop Init</span>
+                                <span>Compare</span>
+                                <span>Swap</span>
+                                <span>End</span>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-600">
+                            <span class="font-medium">Step 7</span> of 15
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resizer -->
+            <div class="resizer w-1 bg-gray-200 hover:bg-primary cursor-col-resize"></div>
+
+            <!-- Right Panel - Visualization -->
+            <div class="flex-1 flex flex-col bg-white">
+                <!-- Visualization Header -->
+                <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between bg-gray-50">
+                    <div class="flex items-center space-x-4">
+                        <h3 class="font-semibold text-gray-900">Visual Execution</h3>
+                        <div class="flex items-center space-x-2">
+                            <button class="text-xs bg-primary text-white px-2 py-1 rounded">Array</button>
+                            <button class="text-xs text-gray-600 hover:text-gray-900 px-2 py-1">Stack</button>
+                            <button class="text-xs text-gray-600 hover:text-gray-900 px-2 py-1">Heap</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="text-gray-500 hover:text-gray-700 text-sm">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </button>
+                        <button class="text-gray-500 hover:text-gray-700 text-sm">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Visualization Area -->
+                <div class="flex-1 flex">
+                    <!-- Array Visualization -->
+                    <div class="flex-1 p-6">
+                        <div class="h-full flex flex-col">
+                            <!-- Current Operation Display -->
+                            <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-blue-900">Current Operation</span>
+                                    <span class="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">Line 3</span>
+                                </div>
+                                <p class="text-blue-800 font-mono text-sm">n = len(arr)</p>
+                                <p class="text-blue-600 text-sm mt-1">Getting array length: 7 elements</p>
+                            </div>
+
+                            <!-- Array Elements -->
+                            <div class="flex-1 flex items-center justify-center">
+                                <div class="flex flex-col items-center space-y-8">
+                                    <!-- Array Title -->
+                                    <h4 class="text-lg font-semibold text-gray-900">Array Visualization</h4>
+                                    
+                                    <!-- Array Elements -->
+                                    <div class="flex items-center space-x-2">
+                                        <!-- @MAP: array.map((value, index) => ( -->
+                                        <div class="visualization-node relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg cursor-pointer">
+                                                64
+                                            </div>
+                                            <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">
+                                                i=0
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="visualization-node relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg cursor-pointer">
+                                                34
+                                            </div>
+                                            <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">
+                                                i=1
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="visualization-node relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg cursor-pointer">
+                                                25
+                                            </div>
+                                            <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">
+                                                i=2
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="visualization-node relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg cursor-pointer">
+                                                12
+                                            </div>
+                                            <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">
+                                                i=3
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="visualization-node relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-pink-400 to-pink-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg cursor-pointer">
+                                                22
+                                            </div>
+                                            <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">
+                                                i=4
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="visualization-node relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg cursor-pointer">
+                                                11
+                                            </div>
+                                            <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">
+                                                i=5
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="visualization-node relative">
+                                            <div class="w-16 h-16 bg-gradient-to-br from-red-400 to-red-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg cursor-pointer">
+                                                90
+                                            </div>
+                                            <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">
+                                                i=6
+                                            </div>
+                                        </div>
+                                        <!-- @END_MAP )) -->
+                                    </div>
+                                    
+                                    <!-- Length Indicator -->
+                                    <div class="flex items-center space-x-2 mt-4">
+                                        <div class="w-3 h-3 bg-secondary rounded-full animate-pulse"></div>
+                                        <span class="text-sm font-medium text-gray-700">Array Length: <span class="text-secondary font-bold">7</span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Algorithm Metrics -->
+                            <div class="mt-6 grid grid-cols-3 gap-4">
+                                <div class="bg-gray-50 p-3 rounded-lg text-center">
+                                    <div class="text-lg font-bold text-gray-900">0</div>
+                                    <div class="text-xs text-gray-600">Comparisons</div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg text-center">
+                                    <div class="text-lg font-bold text-gray-900">0</div>
+                                    <div class="text-xs text-gray-600">Swaps</div>
+                                </div>
+                                <div class="bg-gray-50 p-3 rounded-lg text-center">
+                                    <div class="text-lg font-bold text-gray-900">O(n²)</div>
+                                    <div class="text-xs text-gray-600">Time Complexity</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Side Panel - Variables & Stack -->
+                    <div class="w-80 border-l border-gray-200 flex flex-col">
+                        <!-- Variables Panel -->
+                        <div class="flex-1 p-4">
+                            <h4 class="font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-database text-primary mr-2"></i>
+                                Variables
+                            </h4>
+                            
+                            <!-- Variable List -->
+                            <div class="space-y-3">
+                                <!-- @MAP: variables.map(variable => ( -->
+                                <div class="interactive-element bg-gray-50 p-3 rounded-lg border border-gray-200 hover:border-primary">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-mono text-sm font-medium text-gray-900">arr</span>
+                                        <span class="text-xs text-gray-500">list</span>
+                                    </div>
+                                    <div class="mt-2 font-mono text-xs text-gray-700 bg-white p-2 rounded border">
+                                        [64, 34, 25, 12, 22, 11, 90]
+                                    </div>
+                                </div>
+                                
+                                <div class="interactive-element bg-blue-50 p-3 rounded-lg border border-blue-200 hover:border-primary">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-mono text-sm font-medium text-blue-900">n</span>
+                                        <span class="text-xs text-blue-600">int</span>
+                                    </div>
+                                    <div class="mt-2 font-mono text-sm font-bold text-blue-800">
+                                        7
+                                    </div>
+                                </div>
+                                
+                                <div class="interactive-element bg-gray-50 p-3 rounded-lg border border-gray-200 opacity-50">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-mono text-sm font-medium text-gray-500">i</span>
+                                        <span class="text-xs text-gray-400">int</span>
+                                    </div>
+                                    <div class="mt-2 font-mono text-sm text-gray-500">
+                                        undefined
+                                    </div>
+                                </div>
+                                
+                                <div class="interactive-element bg-gray-50 p-3 rounded-lg border border-gray-200 opacity-50">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-mono text-sm font-medium text-gray-500">j</span>
+                                        <span class="text-xs text-gray-400">int</span>
+                                    </div>
+                                    <div class="mt-2 font-mono text-sm text-gray-500">
+                                        undefined
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- Call Stack Panel -->
+                        <div class="border-t border-gray-200 p-4">
+                            <h4 class="font-semibold text-gray-900 mb-4 flex items-center">
+                                <i class="fas fa-layer-group text-warning mr-2"></i>
+                                Call Stack
+                            </h4>
+                            
+                            <div class="space-y-2">
+                                <!-- @MAP: callStack.map(frame => ( -->
+                                <div class="interactive-element bg-warning-50 p-3 rounded-lg border border-warning-200">
+                                    <div class="font-mono text-sm font-medium text-warning-900">bubble_sort()</div>
+                                    <div class="text-xs text-warning-700 mt-1">main.py:3</div>
+                                    <div class="text-xs text-warning-600 mt-1">
+                                        <span class="bg-warning-100 px-1 rounded">active</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="interactive-element bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                    <div class="font-mono text-sm font-medium text-gray-700">__main__</div>
+                                    <div class="text-xs text-gray-500 mt-1">main.py:14</div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <!-- AI Assistant Toggle -->
+                        <div class="border-t border-gray-200 p-4">
+                            <button class="w-full interactive-element bg-secondary text-white py-3 px-4 rounded-lg font-medium flex items-center justify-center space-x-2 hover:bg-purple-700">
+                                <i class="fas fa-robot"></i>
+                                <span>Ask AI About This Step</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Drawer (Initially Hidden) -->
+        <div class="hidden fixed inset-y-0 right-0 w-96 bg-white border-l border-gray-200 shadow-2xl z-50" id="ai-drawer" data-mock="true">
+            <!-- @COMPONENT: AIAssistantDrawer [isOpen, onClose, currentStep, variables] -->
+            <div class="h-full flex flex-col">
+                <!-- AI Header -->
+                <div class="border-b border-gray-200 p-4 bg-secondary text-white">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-robot text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold">AI Assistant</h3>
+                                <p class="text-sm text-purple-200">Powered by Cohere AI</p>
+                            </div>
+                        </div>
+                        <button class="text-white/80 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Conversation Area -->
+                <div class="flex-1 overflow-y-auto p-4 space-y-4">
+                    <!-- AI Message -->
+                    <div class="flex space-x-3 animate-slide-up">
+                        <div class="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="bg-gray-100 rounded-lg p-3">
+                                <p class="text-sm text-gray-800">
+                                    I see you're on line 3! You're getting the length of the array which is <strong>7 elements</strong>. This is crucial because bubble sort needs to know how many elements to iterate through. Want me to explain what happens next?
+                                </p>
+                            </div>
+                            <div class="flex items-center mt-2 space-x-2">
+                                <button class="text-xs text-secondary hover:text-purple-700">👍 Helpful</button>
+                                <button class="text-xs text-secondary hover:text-purple-700">👎 Not helpful</button>
+                                <button class="text-xs text-secondary hover:text-purple-700">🔍 More details</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="border-t border-gray-200 pt-4">
+                        <h4 class="text-sm font-medium text-gray-700 mb-3">Quick Questions</h4>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button class="interactive-element text-left bg-gray-50 hover:bg-gray-100 p-3 rounded-lg text-sm">
+                                <i class="fas fa-question-circle text-secondary mr-2"></i>
+                                Why do we need the array length?
+                            </button>
+                            <button class="interactive-element text-left bg-gray-50 hover:bg-gray-100 p-3 rounded-lg text-sm">
+                                <i class="fas fa-lightbulb text-warning mr-2"></i>
+                                Show me the next step
+                            </button>
+                            <button class="interactive-element text-left bg-gray-50 hover:bg-gray-100 p-3 rounded-lg text-sm">
+                                <i class="fas fa-chart-line text-success mr-2"></i>
+                                Explain time complexity
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="border-t border-gray-200 p-4">
+                    <div class="flex space-x-2">
+                        <input type="text" placeholder="Ask anything about this code..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent">
+                        <button class="interactive-element bg-secondary text-white px-4 py-2 rounded-lg hover:bg-purple-700">
+                            <i class="fas fa-paper-plane text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: AIAssistantDrawer -->
+        </div>
+
+        <!-- Floating Action Button for AI -->
+        <div class="fixed bottom-6 right-6 z-40">
+            <button class="interactive-element w-14 h-14 bg-secondary text-white rounded-full shadow-lg hover:bg-purple-700 flex items-center justify-center">
+                <i class="fas fa-robot text-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Tooltip Container -->
+    <div id="tooltip" class="fixed z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+        <div class="bg-gray-900 text-white px-3 py-2 rounded-lg text-sm font-medium">
+            Click for AI explanation
+        </div>
+    </div>
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        (function() {
+            // Interactive code line explanations
+            document.addEventListener('DOMContentLoaded', function() {
+                const codeLines = document.querySelectorAll('.code-line');
+                const tooltip = document.getElementById('tooltip');
+                
+                codeLines.forEach(line => {
+                    line.addEventListener('mouseenter', function(e) {
+                        if (this.classList.contains('interactive-element')) {
+                            tooltip.style.left = e.pageX + 10 + 'px';
+                            tooltip.style.top = e.pageY - 30 + 'px';
+                            tooltip.classList.remove('opacity-0');
+                            tooltip.classList.add('opacity-100');
+                        }
+                    });
+                    
+                    line.addEventListener('mouseleave', function() {
+                        tooltip.classList.remove('opacity-100');
+                        tooltip.classList.add('opacity-0');
+                    });
+                    
+                    line.addEventListener('click', function() {
+                        // TODO: Trigger AI explanation for clicked line
+                        console.log('Clicked line:', this.dataset.line);
+                    });
+                });
+
+                // Timeline scrubber interaction
+                const timelineMarkers = document.querySelectorAll('.timeline-marker');
+                timelineMarkers.forEach(marker => {
+                    marker.addEventListener('click', function() {
+                        // TODO: Jump to specific execution step
+                        console.log('Jump to step');
+                    });
+                });
+
+                // Variable hover effects
+                const variableElements = document.querySelectorAll('[data-bind]');
+                variableElements.forEach(element => {
+                    element.addEventListener('click', function() {
+                        // TODO: Show variable history and changes
+                        console.log('Variable clicked:', this.dataset.bind);
+                    });
+                });
+            });
+
+            // Smooth animations for visualization nodes
+            function animateVisualizationNodes() {
+                const nodes = document.querySelectorAll('.visualization-node');
+                nodes.forEach((node, index) => {
+                    node.style.animationDelay = `${index * 0.1}s`;
+                    node.classList.add('animate-fade-in');
+                });
+            }
+
+            // Initialize animations
+            setTimeout(animateVisualizationNodes, 500);
+
+            // Real-time code change simulation
+            function simulateRealTimeUpdates() {
+                // TODO: Implement real-time code change detection and visualization updates
+                console.log('Real-time updates initialized');
+            }
+
+            simulateRealTimeUpdates();
+        })();
+    </script>
+</body>
+</html>

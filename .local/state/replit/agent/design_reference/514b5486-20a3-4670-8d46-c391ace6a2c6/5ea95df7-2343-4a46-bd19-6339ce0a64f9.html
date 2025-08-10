@@ -1,0 +1,564 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyVis-AI - Magical Python Debugger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'magical': '#8B5FBF',
+                        'friendly': '#6366F1',
+                        'success': '#10B981',
+                        'warm': '#F59E0B',
+                        'playful': '#EC4899',
+                        'curious': '#06B6D4',
+                        'gentle': '#334155',
+                        'dreamy': '#FAFBFF',
+                        'cozy': '#1E293B',
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-gentle': 'pulse-gentle 2s ease-in-out infinite',
+                        'bounce-soft': 'bounce-soft 1s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        'pulse-gentle': {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.7' },
+                        },
+                        'bounce-soft': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-5px)' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px rgb(139, 95, 191, 0.5)' },
+                            '100%': { boxShadow: '0 0 20px rgb(139, 95, 191, 0.8)' },
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .magical-gradient {
+            background: linear-gradient(135deg, #8B5FBF 0%, #6366F1 50%, #EC4899 100%);
+        }
+        .gentle-glow {
+            box-shadow: 0 4px 20px rgba(139, 95, 191, 0.15);
+        }
+        .code-area {
+            background: linear-gradient(145deg, #1e293b 0%, #334155 100%);
+        }
+        .success-pulse {
+            animation: pulse-gentle 1.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-dreamy via-white to-blue-50 min-h-screen font-sans">
+    
+    <!-- Floating magical elements -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute top-20 left-10 w-4 h-4 bg-magical rounded-full animate-float opacity-30"></div>
+        <div class="absolute top-40 right-20 w-3 h-3 bg-playful rounded-full animate-float opacity-20" style="animation-delay: 1s;"></div>
+        <div class="absolute bottom-40 left-20 w-5 h-5 bg-curious rounded-full animate-float opacity-25" style="animation-delay: 2s;"></div>
+        <div class="absolute top-60 right-40 w-2 h-2 bg-warm rounded-full animate-float opacity-30" style="animation-delay: 0.5s;"></div>
+    </div>
+
+    <!-- @COMPONENT: Header -->
+    <header class="relative z-10 bg-white/80 backdrop-blur-sm border-b border-purple-100 sticky top-0">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 magical-gradient rounded-xl flex items-center justify-center">
+                        <i class="fas fa-magic text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gentle">PyVis-AI</h1>
+                        <p class="text-sm text-gray-500">Magical Python Debugger</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Beginner Mode Toggle -->
+                    <div class="flex items-center space-x-2 bg-green-50 px-3 py-2 rounded-full border border-green-200">
+                        <i class="fas fa-seedling text-success text-sm"></i>
+                        <span class="text-sm font-medium text-success">Beginner Mode</span>
+                        <div class="w-8 h-4 bg-success rounded-full relative cursor-pointer">
+                            <div class="w-3 h-3 bg-white rounded-full absolute top-0.5 right-0.5 shadow-sm"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                        <i class="fas fa-cog text-gentle"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainInterface -->
+    <main class="relative z-10 max-w-7xl mx-auto p-6">
+        
+        <!-- Welcome Message for Beginners -->
+        <div class="mb-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-2xl p-6 border border-purple-100 gentle-glow">
+            <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 bg-magical rounded-full flex items-center justify-center animate-bounce-soft">
+                    <i class="fas fa-sparkles text-white text-lg"></i>
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-lg font-semibold text-gentle mb-2">Welcome to your magical coding adventure! ✨</h2>
+                    <p class="text-gray-600 mb-4">Let's explore Python code together, step by step. I'll help you understand what's happening at each moment, just like watching your favorite cartoon!</p>
+                    <div class="flex space-x-3">
+                        <button class="bg-magical hover:bg-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all transform hover:scale-105">
+                            <i class="fas fa-play mr-2"></i>Start Adventure
+                        </button>
+                        <button class="bg-white hover:bg-gray-50 text-gentle px-4 py-2 rounded-full text-sm font-medium border border-gray-200 transition-all">
+                            <i class="fas fa-book-open mr-2"></i>Quick Tutorial
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            
+            <!-- Code Editor Section -->
+            <div class="xl:col-span-2 space-y-6">
+                
+                <!-- @COMPONENT: CodeEditor -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-code text-friendly"></i>
+                            <h3 class="font-semibold text-gentle">Your Code Playground</h3>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs bg-green-100 text-success px-2 py-1 rounded-full">
+                                <i class="fas fa-check mr-1"></i>Ready to Run
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <!-- Code content with line numbers -->
+                        <div class="code-area p-6 font-mono text-sm">
+                            <div class="flex">
+                                <!-- Line numbers -->
+                                <div class="text-gray-400 mr-4 select-none">
+                                    <div>1</div>
+                                    <div>2</div>
+                                    <div>3</div>
+                                    <div>4</div>
+                                    <div>5</div>
+                                    <div>6</div>
+                                    <div>7</div>
+                                    <div>8</div>
+                                    <div>9</div>
+                                    <div>10</div>
+                                </div>
+                                
+                                <!-- Code content -->
+                                <div class="flex-1 text-gray-100">
+                                    <div data-mock="true"># Let's create a magical list of favorite colors!</div>
+                                    <div data-mock="true"><span class="text-blue-300">colors</span> = [<span class="text-green-300">"purple"</span>, <span class="text-green-300">"blue"</span>, <span class="text-green-300">"pink"</span>]</div>
+                                    <div data-mock="true"></div>
+                                    <div data-mock="true"><span class="text-purple-300">for</span> <span class="text-blue-300">color</span> <span class="text-purple-300">in</span> <span class="text-blue-300">colors</span>:</div>
+                                    <div data-mock="true">    <span class="text-yellow-300">print</span>(<span class="text-green-300">f"I love {color}!"</span>)</div>
+                                    <div data-mock="true"></div>
+                                    <div data-mock="true"># Let's find the longest color name</div>
+                                    <div data-mock="true"><span class="text-blue-300">longest</span> = <span class="text-yellow-300">max</span>(<span class="text-blue-300">colors</span>, <span class="text-purple-300">key</span>=<span class="text-yellow-300">len</span>)</div>
+                                    <div data-mock="true"><span class="text-yellow-300">print</span>(<span class="text-green-300">f"The longest color name is: {longest}"</span>)</div>
+                                    <div data-mock="true"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Current execution line highlight -->
+                        <div class="absolute left-0 top-[120px] w-full h-6 bg-warm/20 border-l-4 border-warm pointer-events-none animate-pulse-gentle"></div>
+                        
+                        <!-- Floating success indicator -->
+                        <div class="absolute top-4 right-4 bg-success text-white p-2 rounded-full animate-bounce-soft">
+                            <i class="fas fa-check text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CodeEditor -->
+                
+                <!-- @COMPONENT: ExecutionControls -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-gentle flex items-center">
+                            <i class="fas fa-play-circle text-friendly mr-2"></i>
+                            Magic Controls
+                        </h3>
+                        <div class="text-sm text-gray-500">Step 3 of 8</div>
+                    </div>
+                    
+                    <!-- Control buttons -->
+                    <div class="flex items-center space-x-3 mb-6">
+                        <button class="bg-magical hover:bg-purple-600 text-white px-6 py-3 rounded-full font-medium transition-all transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-play mr-2"></i>Cast Spell
+                        </button>
+                        <button class="bg-curious hover:bg-cyan-600 text-white px-4 py-3 rounded-full transition-all transform hover:scale-105">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button class="bg-warm hover:bg-amber-600 text-white px-4 py-3 rounded-full transition-all transform hover:scale-105">
+                            <i class="fas fa-arrow-down"></i>
+                        </button>
+                        <button class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-3 rounded-full transition-all transform hover:scale-105">
+                            <i class="fas fa-arrow-up"></i>
+                        </button>
+                        <button class="bg-playful hover:bg-pink-600 text-white px-4 py-3 rounded-full transition-all transform hover:scale-105">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Timeline scrubber -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-sm text-gray-600">
+                            <span>Timeline Journey</span>
+                            <span>Auto-play: 2s per step</span>
+                        </div>
+                        <div class="relative">
+                            <!-- Timeline track -->
+                            <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-magical to-curious rounded-full" style="width: 37.5%;"></div>
+                            </div>
+                            
+                            <!-- Timeline markers -->
+                            <div class="absolute inset-0 flex justify-between items-center">
+                                <div class="w-3 h-3 bg-success rounded-full shadow-sm"></div>
+                                <div class="w-3 h-3 bg-success rounded-full shadow-sm"></div>
+                                <div class="w-3 h-3 bg-magical rounded-full shadow-lg animate-glow"></div>
+                                <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                                <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                                <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                                <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                                <div class="w-3 h-3 bg-gray-300 rounded-full"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Timeline labels -->
+                        <div class="flex justify-between text-xs text-gray-500">
+                            <span>Start</span>
+                            <span>Loop</span>
+                            <span>Current</span>
+                            <span>Print</span>
+                            <span>Max</span>
+                            <span>Find</span>
+                            <span>Result</span>
+                            <span>End</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ExecutionControls -->
+                
+            </div>
+            
+            <!-- Right Sidebar -->
+            <div class="space-y-6">
+                
+                <!-- @COMPONENT: AIAssistant -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-magical/10 to-curious/10 px-6 py-4 border-b border-gray-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 magical-gradient rounded-full flex items-center justify-center animate-pulse-gentle">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <h3 class="font-semibold text-gentle">Your Coding Buddy</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 space-y-4">
+                        <!-- AI Message -->
+                        <div class="bg-purple-50 rounded-xl p-4 border-l-4 border-magical">
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-sparkles text-magical mt-1"></i>
+                                <div data-mock="true">
+                                    <p class="text-gentle text-sm leading-relaxed">
+                                        <strong>Great!</strong> Right now we're looking at each color in your magical list. 
+                                        We just said "I love purple!" and now we're about to say the same thing about blue. 
+                                        It's like going through a treasure chest, one gem at a time! ✨
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick actions -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <button class="p-3 bg-gradient-to-r from-curious/10 to-curious/20 rounded-xl text-curious text-sm font-medium hover:shadow-md transition-all">
+                                <i class="fas fa-question-circle mb-2 block"></i>
+                                Why this step?
+                            </button>
+                            <button class="p-3 bg-gradient-to-r from-warm/10 to-warm/20 rounded-xl text-warm text-sm font-medium hover:shadow-md transition-all">
+                                <i class="fas fa-lightbulb mb-2 block"></i>
+                                What's next?
+                            </button>
+                        </div>
+                        
+                        <!-- Encouragement -->
+                        <div class="bg-green-50 rounded-xl p-3 border border-green-200">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-star text-warm"></i>
+                                <span class="text-sm text-success font-medium">You're doing amazing! Keep going! 🌟</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: AIAssistant -->
+                
+                <!-- @COMPONENT: VariablesPanel -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100">
+                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <h3 class="font-semibold text-gentle flex items-center">
+                            <i class="fas fa-box text-success mr-2"></i>
+                            Magic Boxes (Variables)
+                        </h3>
+                        <span class="text-xs bg-blue-100 text-friendly px-2 py-1 rounded-full">3 items</span>
+                    </div>
+                    
+                    <div class="p-6 space-y-4">
+                        <!-- Variable: colors -->
+                        <div class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 border border-purple-100">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-mono text-sm font-semibold text-magical">colors</span>
+                                <span class="text-xs bg-purple-100 text-magical px-2 py-1 rounded-full">list</span>
+                            </div>
+                            <div data-mock="true" class="text-sm text-gray-600 space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-circle text-purple-400 text-xs"></i>
+                                    <span>"purple"</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-circle text-blue-400 text-xs"></i>
+                                    <span>"blue"</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-circle text-pink-400 text-xs"></i>
+                                    <span>"pink"</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Variable: color (current) -->
+                        <div class="bg-gradient-to-r from-warm/20 to-warm/10 rounded-xl p-4 border-2 border-warm animate-glow">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-mono text-sm font-semibold text-warm">color</span>
+                                <span class="text-xs bg-warm/20 text-warm px-2 py-1 rounded-full">current</span>
+                            </div>
+                            <div data-mock="true" class="text-sm text-gray-600">
+                                <span class="font-medium">"purple"</span>
+                                <div class="text-xs text-warm mt-1">👈 We're here right now!</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Coming up hint -->
+                        <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 opacity-60">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-hourglass-half text-gray-400"></i>
+                                <span class="text-sm text-gray-500">More magic boxes will appear as we continue...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: VariablesPanel -->
+                
+                <!-- @COMPONENT: CallStack -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100">
+                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                        <h3 class="font-semibold text-gentle flex items-center">
+                            <i class="fas fa-layer-group text-curious mr-2"></i>
+                            Adventure Path
+                        </h3>
+                        <span class="text-xs bg-cyan-100 text-curious px-2 py-1 rounded-full">Level 1</span>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="bg-gradient-to-r from-curious/10 to-curious/20 rounded-xl p-4 border-l-4 border-curious">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-medium text-curious">Main Adventure</span>
+                                <span class="text-xs bg-curious/20 text-curious px-2 py-1 rounded-full">Line 4</span>
+                            </div>
+                            <div data-mock="true" class="text-sm text-gray-600">
+                                <div>📁 magical_colors.py</div>
+                                <div>🎯 for color in colors:</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 text-center">
+                            <div class="text-xs text-gray-500 flex items-center justify-center space-x-2">
+                                <i class="fas fa-info-circle"></i>
+                                <span>This is where your code journey lives!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CallStack -->
+                
+            </div>
+        </div>
+        
+        <!-- @COMPONENT: ObjectVisualization -->
+        <div class="mt-6 bg-white rounded-2xl shadow-lg border border-gray-100">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="font-semibold text-gentle flex items-center">
+                    <i class="fas fa-project-diagram text-playful mr-2"></i>
+                    Memory Garden (Object Visualization)
+                </h3>
+                <div class="flex items-center space-x-3">
+                    <button class="text-sm text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-expand-arrows-alt mr-1"></i>Explore View
+                    </button>
+                    <span class="text-xs bg-pink-100 text-playful px-2 py-1 rounded-full">Interactive</span>
+                </div>
+            </div>
+            
+            <div class="p-8">
+                <div class="relative h-64 bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 rounded-xl border border-purple-100 overflow-hidden">
+                    <!-- Visualization content -->
+                    <div class="absolute inset-4">
+                        
+                        <!-- List object visualization -->
+                        <div class="absolute left-8 top-8">
+                            <div class="bg-white rounded-lg shadow-lg p-4 border-2 border-magical animate-pulse-gentle">
+                                <div class="text-sm font-semibold text-magical mb-2">colors (list)</div>
+                                <div class="space-y-2">
+                                    <div data-mock="true" class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-purple-400 rounded-full"></div>
+                                        <span class="text-xs">[0] "purple"</span>
+                                    </div>
+                                    <div data-mock="true" class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-blue-400 rounded-full"></div>
+                                        <span class="text-xs">[1] "blue"</span>
+                                    </div>
+                                    <div data-mock="true" class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-pink-400 rounded-full"></div>
+                                        <span class="text-xs">[2] "pink"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Current variable pointer -->
+                        <div class="absolute left-48 top-12">
+                            <div class="bg-warm text-white rounded-lg shadow-lg p-3 border-2 border-warm animate-bounce-soft">
+                                <div class="text-sm font-semibold mb-1">color</div>
+                                <div data-mock="true" class="text-xs">"purple"</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Connection arrow -->
+                        <div class="absolute left-40 top-16 w-8 h-0 border-t-2 border-warm"></div>
+                        <div class="absolute left-44 top-14 w-0 h-0 border-l-4 border-r-4 border-b-4 border-transparent border-b-warm"></div>
+                        
+                        <!-- Friendly guidance -->
+                        <div class="absolute right-8 bottom-8 bg-success/10 rounded-xl p-4 border border-success/30">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-hand-point-right text-success"></i>
+                                <span class="text-sm text-success font-medium">Follow the magic connections!</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Decorative elements -->
+                        <div class="absolute top-2 right-4 w-2 h-2 bg-magical rounded-full animate-float opacity-40"></div>
+                        <div class="absolute bottom-4 left-16 w-2 h-2 bg-curious rounded-full animate-float opacity-30" style="animation-delay: 1s;"></div>
+                        
+                    </div>
+                </div>
+                
+                <!-- Legend -->
+                <div class="mt-4 flex items-center justify-center space-x-6 text-sm text-gray-600">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-magical rounded-full"></div>
+                        <span>Active Objects</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 bg-warm rounded-full"></div>
+                        <span>Current Focus</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-3 h-3 border-2 border-gray-300 rounded-full"></div>
+                        <span>References</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ObjectVisualization -->
+        
+    </main>
+    <!-- @END_COMPONENT: MainInterface -->
+    
+    <!-- Floating Help Button -->
+    <div class="fixed bottom-6 right-6 z-20">
+        <button class="w-14 h-14 magical-gradient rounded-full shadow-xl flex items-center justify-center text-white hover:scale-110 transition-transform animate-bounce-soft">
+            <i class="fas fa-question text-lg"></i>
+        </button>
+    </div>
+    
+    <!-- Progress celebration overlay (hidden by default) -->
+    <div class="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 hidden items-center justify-center" id="celebration-overlay">
+        <div class="bg-white rounded-2xl p-8 shadow-2xl text-center max-w-sm mx-4">
+            <div class="w-16 h-16 magical-gradient rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce-soft">
+                <i class="fas fa-star text-white text-2xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gentle mb-2">Magical Discovery!</h3>
+            <p class="text-gray-600 mb-4">You've successfully traced through a loop! You're becoming a code wizard! 🧙‍♀️</p>
+            <button class="magical-gradient text-white px-6 py-3 rounded-full font-medium hover:scale-105 transition-transform">
+                Continue Adventure
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, or state management
+            
+            // Simple UI interactions for demo
+            const celebrationOverlay = document.getElementById('celebration-overlay');
+            
+            // Simulate celebration after some time (demo purposes)
+            setTimeout(() => {
+                if (celebrationOverlay) {
+                    celebrationOverlay.classList.remove('hidden');
+                    celebrationOverlay.classList.add('flex');
+                }
+            }, 8000);
+            
+            // Close celebration
+            if (celebrationOverlay) {
+                celebrationOverlay.addEventListener('click', () => {
+                    celebrationOverlay.classList.add('hidden');
+                    celebrationOverlay.classList.remove('flex');
+                });
+            }
+            
+            // Add gentle hover effects
+            document.querySelectorAll('button').forEach(button => {
+                button.addEventListener('mouseenter', () => {
+                    button.style.transform = 'translateY(-1px)';
+                });
+                button.addEventListener('mouseleave', () => {
+                    button.style.transform = 'translateY(0)';
+                });
+            });
+        })();
+    </script>
+    
+</body>
+</html>

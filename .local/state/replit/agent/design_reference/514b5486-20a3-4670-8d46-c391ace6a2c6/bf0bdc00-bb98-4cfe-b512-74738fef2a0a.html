@@ -1,0 +1,518 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoVision - Ultimate Visual DSA System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'sans': ['Inter', 'ui-sans-serif', 'system-ui'],
+                    'mono': ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular']
+                },
+                colors: {
+                    primary: {
+                        50: '#EEF2FF',
+                        500: '#6366F1',
+                        600: '#4F46E5',
+                        700: '#4338CA'
+                    },
+                    accent: {
+                        purple: '#8B5CF6',
+                        amber: '#F59E0B',
+                        emerald: '#10B981',
+                        red: '#EF4444'
+                    }
+                },
+                animation: {
+                    'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    'float': 'float 6s ease-in-out infinite',
+                    'glow': 'glow 2s ease-in-out infinite alternate'
+                },
+                keyframes: {
+                    float: {
+                        '0%, 100%': { transform: 'translateY(0px)' },
+                        '50%': { transform: 'translateY(-10px)' }
+                    },
+                    glow: {
+                        'from': { boxShadow: '0 0 20px #6366F1' },
+                        'to': { boxShadow: '0 0 30px #8B5CF6, 0 0 40px #6366F1' }
+                    }
+                }
+            }
+        }
+    };
+    </script>
+    <style>
+        .glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .code-editor {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        }
+        .visualization-canvas {
+            background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.1) 0%, rgba(15, 23, 42, 1) 100%);
+        }
+        .node-element {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .node-element:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.8));
+        }
+        .algorithm-trail {
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(99, 102, 241, 0.3) 30%, 
+                rgba(139, 92, 246, 0.5) 50%, 
+                rgba(99, 102, 241, 0.3) 70%, 
+                transparent 100%);
+            animation: trail-flow 2s ease-in-out infinite;
+        }
+        @keyframes trail-flow {
+            0% { background-position: -100% 0; }
+            100% { background-position: 100% 0; }
+        }
+        .complexity-indicator {
+            background: linear-gradient(45deg, #10B981, #F59E0B, #EF4444);
+            background-size: 200% 200%;
+            animation: complexity-shift 3s ease-in-out infinite;
+        }
+        @keyframes complexity-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 text-white font-sans overflow-hidden">
+    <!-- @COMPONENT: MainLayout -->
+    
+    <!-- Header -->
+    <header class="glass border-b border-slate-700 h-16 flex items-center justify-between px-6 relative z-50">
+        <div class="flex items-center space-x-4">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-purple flex items-center justify-center">
+                <i class="fas fa-project-diagram text-white text-sm"></i>
+            </div>
+            <h1 class="text-xl font-bold bg-gradient-to-r from-primary-500 to-accent-purple bg-clip-text text-transparent">
+                AlgoVision
+            </h1>
+            <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded">ULTIMATE DSA VISUALIZER</span>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+            <!-- Algorithm Selector -->
+            <select class="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                <option>Quick Sort</option>
+                <option>Dijkstra's Algorithm</option>
+                <option>Red-Black Tree</option>
+                <option>Segment Tree</option>
+                <option>Quantum Fourier Transform</option>
+                <option>Neural Network Backprop</option>
+            </select>
+            
+            <!-- Complexity Indicator -->
+            <div class="flex items-center space-x-2">
+                <span class="text-xs text-slate-400">Complexity:</span>
+                <div class="complexity-indicator h-2 w-16 rounded-full"></div>
+                <span class="text-xs text-slate-300">O(n log n)</span>
+            </div>
+            
+            <!-- Theme Toggle -->
+            <button class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors">
+                <i class="fas fa-palette text-primary-500"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex h-[calc(100vh-4rem)]">
+        
+        <!-- Code Editor Panel -->
+        <div class="w-1/3 border-r border-slate-700 flex flex-col">
+            <!-- Editor Toolbar -->
+            <div class="glass border-b border-slate-700 px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-code text-primary-500"></i>
+                    <span class="text-sm font-medium">Code Editor</span>
+                    <div class="flex space-x-1">
+                        <div class="w-2 h-2 rounded-full bg-accent-red"></div>
+                        <div class="w-2 h-2 rounded-full bg-accent-amber"></div>
+                        <div class="w-2 h-2 rounded-full bg-accent-emerald"></div>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button class="px-3 py-1 bg-primary-500 text-white rounded text-xs hover:bg-primary-600 transition-colors">
+                        <i class="fas fa-play mr-1"></i>Visualize
+                    </button>
+                    <button class="p-1 text-slate-400 hover:text-white transition-colors">
+                        <i class="fas fa-cog text-xs"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Monaco Editor Area -->
+            <div class="code-editor flex-1 p-4 font-mono text-sm relative">
+                <!-- Line Numbers -->
+                <div class="absolute left-0 top-4 w-12 text-slate-500 text-right pr-3 space-y-1 select-none">
+                    <div class="leading-6">1</div>
+                    <div class="leading-6">2</div>
+                    <div class="leading-6 bg-primary-500/20 text-primary-400">3</div>
+                    <div class="leading-6">4</div>
+                    <div class="leading-6">5</div>
+                    <div class="leading-6">6</div>
+                    <div class="leading-6">7</div>
+                    <div class="leading-6">8</div>
+                    <div class="leading-6">9</div>
+                    <div class="leading-6">10</div>
+                    <div class="leading-6">11</div>
+                    <div class="leading-6">12</div>
+                </div>
+                
+                <!-- Code Content -->
+                <div class="ml-12 space-y-1">
+                    <div class="leading-6 text-slate-300"><span class="text-accent-purple">def</span> <span class="text-accent-amber">quicksort</span>(<span class="text-blue-400">arr</span>):</div>
+                    <div class="leading-6 text-slate-300 ml-4"><span class="text-accent-purple">if</span> <span class="text-blue-400">len</span>(<span class="text-blue-400">arr</span>) <= <span class="text-accent-emerald">1</span>:</div>
+                    <div class="leading-6 text-slate-300 ml-8 bg-primary-500/10 px-2 -mx-2 border-l-2 border-primary-500"><span class="text-accent-purple">return</span> <span class="text-blue-400">arr</span> <span class="text-slate-500"># Currently executing</span></div>
+                    <div class="leading-6 text-slate-300 ml-4"></div>
+                    <div class="leading-6 text-slate-300 ml-4"><span class="text-blue-400">pivot</span> = <span class="text-blue-400">arr</span>[<span class="text-blue-400">len</span>(<span class="text-blue-400">arr</span>) // <span class="text-accent-emerald">2</span>]</div>
+                    <div class="leading-6 text-slate-300 ml-4"><span class="text-blue-400">left</span> = [<span class="text-blue-400">x</span> <span class="text-accent-purple">for</span> <span class="text-blue-400">x</span> <span class="text-accent-purple">in</span> <span class="text-blue-400">arr</span> <span class="text-accent-purple">if</span> <span class="text-blue-400">x</span> < <span class="text-blue-400">pivot</span>]</div>
+                    <div class="leading-6 text-slate-300 ml-4"><span class="text-blue-400">middle</span> = [<span class="text-blue-400">x</span> <span class="text-accent-purple">for</span> <span class="text-blue-400">x</span> <span class="text-accent-purple">in</span> <span class="text-blue-400">arr</span> <span class="text-accent-purple">if</span> <span class="text-blue-400">x</span> == <span class="text-blue-400">pivot</span>]</div>
+                    <div class="leading-6 text-slate-300 ml-4"><span class="text-blue-400">right</span> = [<span class="text-blue-400">x</span> <span class="text-accent-purple">for</span> <span class="text-blue-400">x</span> <span class="text-accent-purple">in</span> <span class="text-blue-400">arr</span> <span class="text-accent-purple">if</span> <span class="text-blue-400">x</span> > <span class="text-blue-400">pivot</span>]</div>
+                    <div class="leading-6 text-slate-300 ml-4"></div>
+                    <div class="leading-6 text-slate-300 ml-4"><span class="text-accent-purple">return</span> <span class="text-blue-400">quicksort</span>(<span class="text-blue-400">left</span>) + <span class="text-blue-400">middle</span> + <span class="text-blue-400">quicksort</span>(<span class="text-blue-400">right</span>)</div>
+                    <div class="leading-6 text-slate-300"></div>
+                    <div class="leading-6 text-slate-300"><span class="text-slate-500"># Test the algorithm</span></div>
+                    <div class="leading-6 text-slate-300"><span class="text-blue-400">result</span> = <span class="text-blue-400">quicksort</span>([<span class="text-accent-emerald">64, 34, 25, 12, 22, 11, 90</span>])</div>
+                </div>
+                
+                <!-- Execution Pointer -->
+                <div class="absolute left-14 top-[4.5rem] w-2 h-6 bg-primary-500 rounded-r animate-pulse"></div>
+            </div>
+            
+            <!-- Code Stats -->
+            <div class="glass border-t border-slate-700 p-3 text-xs text-slate-400 flex justify-between">
+                <span>Lines: 12 | Characters: 387</span>
+                <span>Python 3.11 | UTF-8</span>
+            </div>
+        </div>
+
+        <!-- Visualization Area -->
+        <div class="flex-1 flex flex-col">
+            <!-- Visualization Controls -->
+            <div class="glass border-b border-slate-700 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <!-- Playback Controls -->
+                    <div class="flex items-center space-x-2">
+                        <button class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">
+                            <i class="fas fa-step-backward text-primary-500"></i>
+                        </button>
+                        <button class="p-2 bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors">
+                            <i class="fas fa-play text-white"></i>
+                        </button>
+                        <button class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">
+                            <i class="fas fa-step-forward text-primary-500"></i>
+                        </button>
+                        <button class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">
+                            <i class="fas fa-redo text-primary-500"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Speed Control -->
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-tachometer-alt text-slate-400 text-sm"></i>
+                        <input type="range" min="0.5" max="3" step="0.5" value="1" class="w-20 h-2 bg-slate-700 rounded-lg appearance-none slider">
+                        <span class="text-xs text-slate-400">1.0x</span>
+                    </div>
+                </div>
+                
+                <!-- Timeline Scrubber -->
+                <div class="flex-1 mx-8">
+                    <div class="relative">
+                        <div class="h-2 bg-slate-700 rounded-full">
+                            <div class="h-2 bg-gradient-to-r from-primary-500 to-accent-purple rounded-full w-1/3 relative">
+                                <div class="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-white border-2 border-primary-500 rounded-full shadow-lg cursor-pointer"></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-xs text-slate-400 mt-1">
+                            <span>Step 1</span>
+                            <span>Step 15 / 45</span>
+                            <span>Complete</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Options -->
+                <div class="flex items-center space-x-2">
+                    <button class="px-3 py-2 bg-primary-500 text-white rounded-lg text-xs">Array View</button>
+                    <button class="px-3 py-2 bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-lg text-xs transition-colors">Tree View</button>
+                    <button class="px-3 py-2 bg-slate-800 text-slate-300 hover:bg-slate-700 rounded-lg text-xs transition-colors">3D Mode</button>
+                </div>
+            </div>
+            
+            <!-- Main Visualization Canvas -->
+            <div class="visualization-canvas flex-1 relative overflow-hidden">
+                <!-- Algorithm Visualization -->
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <!-- Array Elements -->
+                    <div class="flex items-end space-x-2" data-mock="true">
+                        <!-- Element bars with values and animations -->
+                        <div class="node-element flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-accent-red to-accent-red/60 h-16 w-12 rounded-t-lg flex items-end justify-center text-white text-sm font-bold pb-2 animate-pulse-slow">64</div>
+                            <div class="text-xs text-slate-400 mt-1">arr[0]</div>
+                        </div>
+                        <div class="node-element flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-primary-500 to-primary-500/60 h-8 w-12 rounded-t-lg flex items-end justify-center text-white text-sm font-bold pb-2">34</div>
+                            <div class="text-xs text-slate-400 mt-1">arr[1]</div>
+                        </div>
+                        <div class="node-element flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-accent-emerald to-accent-emerald/60 h-6 w-12 rounded-t-lg flex items-end justify-center text-white text-sm font-bold pb-2 animate-glow">25</div>
+                            <div class="text-xs text-primary-400 mt-1 font-bold">pivot</div>
+                        </div>
+                        <div class="node-element flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-primary-500 to-primary-500/60 h-3 w-12 rounded-t-lg flex items-end justify-center text-white text-sm font-bold pb-2">12</div>
+                            <div class="text-xs text-slate-400 mt-1">arr[3]</div>
+                        </div>
+                        <div class="node-element flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-primary-500 to-primary-500/60 h-5 w-12 rounded-t-lg flex items-end justify-center text-white text-sm font-bold pb-2">22</div>
+                            <div class="text-xs text-slate-400 mt-1">arr[4]</div>
+                        </div>
+                        <div class="node-element flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-primary-500 to-primary-500/60 h-2 w-12 rounded-t-lg flex items-end justify-center text-white text-sm font-bold pb-2">11</div>
+                            <div class="text-xs text-slate-400 mt-1">arr[5]</div>
+                        </div>
+                        <div class="node-element flex flex-col items-center">
+                            <div class="bg-gradient-to-t from-accent-red to-accent-red/60 h-20 w-12 rounded-t-lg flex items-end justify-center text-white text-sm font-bold pb-2">90</div>
+                            <div class="text-xs text-slate-400 mt-1">arr[6]</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Partition Indicators -->
+                <div class="absolute top-8 left-1/2 transform -translate-x-1/2">
+                    <div class="flex space-x-8">
+                        <div class="text-center">
+                            <div class="text-xs text-slate-400 mb-2">LEFT PARTITION</div>
+                            <div class="w-16 h-1 bg-primary-500 rounded-full"></div>
+                            <div class="text-xs text-primary-400 mt-1 font-mono">[12, 22, 11]</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-slate-400 mb-2">PIVOT</div>
+                            <div class="w-8 h-1 bg-accent-emerald rounded-full animate-pulse"></div>
+                            <div class="text-xs text-accent-emerald mt-1 font-mono">[25]</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xs text-slate-400 mb-2">RIGHT PARTITION</div>
+                            <div class="w-16 h-1 bg-accent-red rounded-full"></div>
+                            <div class="text-xs text-accent-red mt-1 font-mono">[64, 34, 90]</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Algorithm Flow Trails -->
+                <div class="absolute inset-x-0 bottom-20">
+                    <div class="algorithm-trail h-px w-full"></div>
+                </div>
+                
+                <!-- Performance Metrics -->
+                <div class="absolute top-4 right-4 glass rounded-lg p-3 space-y-2">
+                    <div class="text-xs text-slate-400">PERFORMANCE</div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-clock text-primary-500 text-xs"></i>
+                        <span class="text-xs text-slate-300">15ms elapsed</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-exchange-alt text-accent-emerald text-xs"></i>
+                        <span class="text-xs text-slate-300">7 comparisons</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-memory text-accent-amber text-xs"></i>
+                        <span class="text-xs text-slate-300">O(log n) space</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panels -->
+        <div class="w-80 border-l border-slate-700 flex flex-col">
+            
+            <!-- Variables Panel -->
+            <div class="glass border-b border-slate-700 flex-1">
+                <div class="p-4 border-b border-slate-700">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-database text-accent-emerald text-sm"></i>
+                        <h3 class="font-medium">Variables & State</h3>
+                    </div>
+                </div>
+                <div class="p-4 space-y-3 text-sm overflow-y-auto">
+                    <!-- Variable items -->
+                    <div class="space-y-2" data-mock="true">
+                        <div class="bg-slate-800 rounded-lg p-3 border-l-2 border-accent-emerald">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-accent-emerald font-mono">arr</span>
+                                <span class="text-xs text-slate-400">list</span>
+                            </div>
+                            <div class="text-slate-300 font-mono text-xs">[64, 34, 25, 12, 22, 11, 90]</div>
+                            <div class="text-xs text-slate-500 mt-1">Length: 7 elements</div>
+                        </div>
+                        
+                        <div class="bg-slate-800 rounded-lg p-3 border-l-2 border-primary-500">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-primary-400 font-mono">pivot</span>
+                                <span class="text-xs text-slate-400">int</span>
+                            </div>
+                            <div class="text-slate-300 font-mono text-xs">25</div>
+                            <div class="text-xs text-slate-500 mt-1">Index: 2</div>
+                        </div>
+                        
+                        <div class="bg-slate-800 rounded-lg p-3 border-l-2 border-accent-purple">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-accent-purple font-mono">left</span>
+                                <span class="text-xs text-slate-400">list</span>
+                            </div>
+                            <div class="text-slate-300 font-mono text-xs">[12, 22, 11]</div>
+                            <div class="text-xs text-slate-500 mt-1">Length: 3 elements</div>
+                        </div>
+                        
+                        <div class="bg-slate-800 rounded-lg p-3 border-l-2 border-accent-amber opacity-50">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-accent-amber font-mono">middle</span>
+                                <span class="text-xs text-slate-400">list</span>
+                            </div>
+                            <div class="text-slate-300 font-mono text-xs">undefined</div>
+                            <div class="text-xs text-slate-500 mt-1">Not yet computed</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Call Stack -->
+            <div class="glass border-b border-slate-700 h-48">
+                <div class="p-4 border-b border-slate-700">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-layer-group text-accent-purple text-sm"></i>
+                        <h3 class="font-medium">Call Stack</h3>
+                    </div>
+                </div>
+                <div class="p-4 space-y-2 text-sm overflow-y-auto">
+                    <div class="bg-primary-500/20 border border-primary-500/30 rounded-lg p-3" data-mock="true">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-primary-400">quicksort()</span>
+                            <span class="text-xs text-slate-400">line 3</span>
+                        </div>
+                        <div class="text-xs text-slate-500 mt-1">arr=[64, 34, 25, 12, 22, 11, 90]</div>
+                    </div>
+                    <div class="bg-slate-800 rounded-lg p-3 opacity-60">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-slate-400">main()</span>
+                            <span class="text-xs text-slate-500">line 12</span>
+                        </div>
+                        <div class="text-xs text-slate-600 mt-1">Initial call</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Assistant -->
+            <div class="glass flex-1">
+                <div class="p-4 border-b border-slate-700">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-robot text-accent-amber text-sm"></i>
+                        <h3 class="font-medium">AI Assistant</h3>
+                        <div class="ml-auto w-2 h-2 bg-accent-emerald rounded-full animate-pulse"></div>
+                    </div>
+                </div>
+                <div class="p-4 space-y-4 text-sm overflow-y-auto">
+                    <div class="bg-gradient-to-r from-accent-amber/10 to-accent-purple/10 border border-accent-amber/20 rounded-lg p-3" data-mock="true">
+                        <div class="flex items-start space-x-2">
+                            <i class="fas fa-lightbulb text-accent-amber text-xs mt-1"></i>
+                            <div>
+                                <div class="text-accent-amber text-xs font-medium mb-1">Current Step Explanation</div>
+                                <p class="text-slate-300 text-xs leading-relaxed">
+                                    We're checking if the array length is ≤ 1. Since our array has 7 elements, this condition is false, so we proceed to partition the array around the pivot element.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-primary-500/10 border border-primary-500/20 rounded-lg p-3">
+                        <div class="flex items-start space-x-2">
+                            <i class="fas fa-info-circle text-primary-500 text-xs mt-1"></i>
+                            <div>
+                                <div class="text-primary-400 text-xs font-medium mb-1">Algorithm Insight</div>
+                                <p class="text-slate-300 text-xs leading-relaxed">
+                                    QuickSort uses a divide-and-conquer strategy. The pivot (25) will split our array into smaller and larger elements, creating recursive subproblems.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button class="flex-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs transition-colors">
+                            <i class="fas fa-question-circle mr-1"></i>
+                            Explain Next Step
+                        </button>
+                        <button class="flex-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs transition-colors">
+                            <i class="fas fa-bug mr-1"></i>
+                            Find Issues
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fixed bottom-8 right-8 z-50">
+        <button class="w-14 h-14 bg-gradient-to-r from-primary-500 to-accent-purple rounded-full shadow-2xl hover:shadow-primary-500/25 transition-all duration-300 hover:scale-110 flex items-center justify-center group">
+            <i class="fas fa-magic text-white text-lg group-hover:rotate-12 transition-transform"></i>
+        </button>
+    </div>
+
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <script>
+        // TODO: Implement algorithm visualization logic
+        // TODO: Add Monaco Editor integration
+        // TODO: Implement step-by-step execution
+        // TODO: Add AI explanation generation
+        // TODO: Implement interactive node manipulation
+        
+        (function() {
+            // Initialize visualization components
+            function initializeVisualization() {
+                console.log('AlgoVision: Initializing visualization system...');
+                
+                // Animate nodes on hover
+                const nodeElements = document.querySelectorAll('.node-element');
+                nodeElements.forEach(node => {
+                    node.addEventListener('mouseenter', function() {
+                        this.style.transform = 'scale(1.1) translateY(-5px)';
+                    });
+                    
+                    node.addEventListener('mouseleave', function() {
+                        this.style.transform = 'scale(1) translateY(0)';
+                    });
+                });
+                
+                // Timeline scrubber interaction
+                const timelineHandle = document.querySelector('.bg-white.border-2.border-primary-500');
+                if (timelineHandle) {
+                    timelineHandle.addEventListener('click', function() {
+                        console.log('Timeline position updated');
+                        // TODO: Update visualization state based on timeline position
+                    });
+                }
+            }
+            
+            // Initialize on page load
+            document.addEventListener('DOMContentLoaded', initializeVisualization);
+        })();
+    </script>
+</body>
+</html>

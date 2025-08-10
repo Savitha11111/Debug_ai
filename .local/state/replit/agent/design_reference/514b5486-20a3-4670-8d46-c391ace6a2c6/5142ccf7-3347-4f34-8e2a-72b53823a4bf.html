@@ -1,0 +1,486 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyVis-AI - Learn Python with Visual Magic ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        success: '#10B981',
+                        warning: '#F59E0B',
+                        error: '#EF4444',
+                    },
+                    fontFamily: {
+                        'code': ['Fira Code', 'monospace'],
+                    },
+                    animation: {
+                        'bounce-gentle': 'bounce 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 font-inter">
+    <!-- @COMPONENT: AppHeader -->
+    <header class="bg-white shadow-sm border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-primary to-purple-600 rounded-xl flex items-center justify-center text-white text-xl font-bold animate-float">
+                        🐍
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-800">PyVis-AI</h1>
+                        <p class="text-sm text-slate-500">Learn Python with Visual Magic ✨</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="flex items-center space-x-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                        <i class="fas fa-graduation-cap text-primary"></i>
+                        <span class="text-sm font-medium">Beginner Mode</span>
+                    </button>
+                    <button class="flex items-center space-x-2 px-4 py-2 bg-primary hover:bg-indigo-600 text-white rounded-lg transition-colors">
+                        <i class="fas fa-question-circle"></i>
+                        <span class="text-sm font-medium">Help</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: AppHeader -->
+
+    <!-- @COMPONENT: MainContainer -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- @COMPONENT: WelcomeMessage -->
+        <div class="mb-6 bg-gradient-to-r from-primary/10 to-purple-100 rounded-2xl p-6 border border-primary/20">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 bg-primary/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-magic text-primary text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-semibold text-slate-800">Ready to see your code come to life? 🎉</h2>
+                    <p class="text-slate-600">Write some Python code below and watch the magic happen step by step!</p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: WelcomeMessage -->
+
+        <!-- @COMPONENT: MainLayout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- @COMPONENT: CodeEditor -->
+            <div class="lg:col-span-4 space-y-4">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-slate-800 flex items-center space-x-2">
+                                <i class="fas fa-code text-primary"></i>
+                                <span>Your Code</span>
+                            </h3>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-xs bg-success/20 text-success px-2 py-1 rounded-full font-medium">Ready to run!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <!-- Code Editor Area -->
+                        <div class="bg-slate-900 rounded-xl p-4 font-code text-sm" data-mock="true">
+                            <div class="flex items-center space-x-2 mb-3">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span class="text-slate-400 text-xs ml-2">main.py</span>
+                            </div>
+                            <pre class="text-green-400 leading-relaxed"><code><span class="text-blue-400">def</span> <span class="text-yellow-300">greet</span>(<span class="text-orange-300">name</span>):
+    <span class="text-orange-300">message</span> = <span class="text-green-300">"Hello, "</span> + <span class="text-orange-300">name</span>
+    <span class="text-blue-400">return</span> <span class="text-orange-300">message</span>
+
+<span class="text-orange-300">result</span> = <span class="text-yellow-300">greet</span>(<span class="text-green-300">"Alice"</span>)
+<span class="text-blue-400">print</span>(<span class="text-orange-300">result</span>)</code></pre>
+                        </div>
+                        
+                        <!-- Run Controls -->
+                        <div class="mt-4 flex items-center space-x-3">
+                            <button class="flex items-center space-x-2 bg-success hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-medium transition-all transform hover:scale-105 shadow-lg">
+                                <i class="fas fa-play"></i>
+                                <span>Run & Watch Magic!</span>
+                            </button>
+                            <button class="flex items-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-colors">
+                                <i class="fas fa-step-forward"></i>
+                                <span>Step</span>
+                            </button>
+                            <button class="flex items-center space-x-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-3 rounded-xl transition-colors">
+                                <i class="fas fa-redo"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: QuickTutorials -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center space-x-2">
+                        <i class="fas fa-lightbulb text-warning"></i>
+                        <span>Quick Start Tutorials</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <button class="w-full text-left p-3 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-primary/20 rounded-lg flex items-center justify-center">
+                                    <span class="text-primary text-sm">1</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-slate-800">Variables & Boxes</p>
+                                    <p class="text-xs text-slate-500">See how data is stored</p>
+                                </div>
+                            </div>
+                        </button>
+                        <button class="w-full text-left p-3 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-warning/20 rounded-lg flex items-center justify-center">
+                                    <span class="text-warning text-sm">2</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-slate-800">Functions & Rooms</p>
+                                    <p class="text-xs text-slate-500">Enter the function world</p>
+                                </div>
+                            </div>
+                        </button>
+                        <button class="w-full text-left p-3 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-success/20 rounded-lg flex items-center justify-center">
+                                    <span class="text-success text-sm">3</span>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-slate-800">Loops & Repetition</p>
+                                    <p class="text-xs text-slate-500">Watch code repeat</p>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: QuickTutorials -->
+            </div>
+            <!-- @END_COMPONENT: CodeEditor -->
+
+            <!-- @COMPONENT: VisualizationPanel -->
+            <div class="lg:col-span-5 space-y-4">
+                <!-- @COMPONENT: ExecutionTimeline -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center space-x-2">
+                        <i class="fas fa-timeline text-primary"></i>
+                        <span>Your Code's Journey</span>
+                    </h3>
+                    <!-- Timeline Scrubber -->
+                    <div class="relative">
+                        <div class="bg-slate-100 h-3 rounded-full relative overflow-hidden">
+                            <div class="bg-gradient-to-r from-primary to-purple-500 h-full w-1/3 rounded-full transition-all duration-500"></div>
+                            <!-- Timeline Handle -->
+                            <div class="absolute top-1/2 left-1/3 transform -translate-y-1/2 -translate-x-1/2 w-6 h-6 bg-white border-2 border-primary rounded-full shadow-lg cursor-grab hover:scale-110 transition-transform"></div>
+                        </div>
+                        <!-- Step Markers -->
+                        <div class="flex justify-between mt-2 text-xs text-slate-500">
+                            <span>Start</span>
+                            <span>Step 2/6</span>
+                            <span>Complete</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Current Step Display -->
+                    <div class="mt-4 p-4 bg-primary/5 rounded-xl border border-primary/20">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-medium">2</div>
+                            <div>
+                                <p class="font-medium text-slate-800">Creating a message box</p>
+                                <p class="text-sm text-slate-600">Line 2: message = "Hello, " + name</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ExecutionTimeline -->
+
+                <!-- @COMPONENT: VariableBoxes -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center space-x-2">
+                        <i class="fas fa-boxes text-success"></i>
+                        <span>Variable Boxes</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <!-- Variable Box 1 -->
+                        <div class="bg-gradient-to-r from-blue-50 to-blue-100 border-2 border-blue-200 rounded-xl p-4 transform hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fas fa-text-width"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-slate-800">name</p>
+                                    <p class="text-sm text-blue-600">"Alice"</p>
+                                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">string</span>
+                                </div>
+                                <div class="animate-pulse-slow">
+                                    <i class="fas fa-magic text-blue-500"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Variable Box 2 -->
+                        <div class="bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-200 rounded-xl p-4 transform hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center text-white">
+                                    <i class="fas fa-comment"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-slate-800">message</p>
+                                    <p class="text-sm text-green-600">"Hello, Alice"</p>
+                                    <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">string</span>
+                                </div>
+                                <div class="animate-bounce-gentle">
+                                    ✨
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Empty slots for future variables -->
+                        <div class="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center text-slate-400">
+                            <i class="fas fa-plus-circle text-2xl mb-2"></i>
+                            <p class="text-sm">More variables will appear here...</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: VariableBoxes -->
+
+                <!-- @COMPONENT: FunctionRooms -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center space-x-2">
+                        <i class="fas fa-door-open text-warning"></i>
+                        <span>Function Rooms</span>
+                    </h3>
+                    <!-- Active Function Room -->
+                    <div class="bg-gradient-to-br from-warning/10 to-orange-100 border-2 border-warning/30 rounded-xl p-4">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-10 h-10 bg-warning rounded-lg flex items-center justify-center text-white">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-800">greet() function</p>
+                                <p class="text-sm text-slate-600">You are here! 🏠</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Call Stack -->
+                        <div class="space-y-2">
+                            <div class="bg-white/60 rounded-lg p-3 border border-warning/20">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-2 h-2 bg-success rounded-full animate-pulse"></div>
+                                    <span class="text-sm font-medium">Line 2: Creating message</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Previous Function -->
+                    <div class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 opacity-60">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-6 h-6 bg-slate-400 rounded-lg flex items-center justify-center text-white text-xs">
+                                <i class="fas fa-arrow-left"></i>
+                            </div>
+                            <span class="text-sm text-slate-600">Main program (where we came from)</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: FunctionRooms -->
+            </div>
+            <!-- @END_COMPONENT: VisualizationPanel -->
+
+            <!-- @COMPONENT: AIAssistant -->
+            <div class="lg:col-span-3 space-y-4">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center space-x-2">
+                        <i class="fas fa-robot text-purple-500"></i>
+                        <span>AI Buddy</span>
+                    </h3>
+                    
+                    <!-- AI Avatar -->
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full flex items-center justify-center text-white text-xl animate-float">
+                            🤖
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-800">PyBot is watching your code!</p>
+                            <p class="text-xs text-slate-500">Ready to explain everything ✨</p>
+                        </div>
+                    </div>
+
+                    <!-- Current Explanation -->
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-4 mb-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0 mt-1">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-slate-800 leading-relaxed">
+                                    Great! Now we're creating a <strong>message box</strong> by combining "Hello, " with the name "Alice". 
+                                    It's like gluing two pieces of text together! 🧩
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="space-y-2">
+                        <button class="w-full text-left p-3 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-question-circle text-blue-500"></i>
+                                <span class="text-sm text-slate-700">Why did this happen?</span>
+                            </div>
+                        </button>
+                        <button class="w-full text-left p-3 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-search text-green-500"></i>
+                                <span class="text-sm text-slate-700">Show me similar examples</span>
+                            </div>
+                        </button>
+                        <button class="w-full text-left p-3 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-book text-purple-500"></i>
+                                <span class="text-sm text-slate-700">Explain like I'm 5</span>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: ProgressTracker -->
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4 flex items-center space-x-2">
+                        <i class="fas fa-trophy text-warning"></i>
+                        <span>Your Progress</span>
+                    </h3>
+                    
+                    <!-- Progress Ring -->
+                    <div class="flex items-center justify-center mb-4">
+                        <div class="relative w-20 h-20">
+                            <svg class="w-20 h-20 transform -rotate-90" viewBox="0 0 36 36">
+                                <circle cx="18" cy="18" r="16" fill="none" stroke="#E2E8F0" stroke-width="3"/>
+                                <circle cx="18" cy="18" r="16" fill="none" stroke="#4F46E5" stroke-width="3" 
+                                        stroke-dasharray="33.3, 100" stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-lg font-bold text-primary">33%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Achievements -->
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-2 text-sm">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span class="text-slate-700">Created your first function</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <span class="text-slate-700">Used string concatenation</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm">
+                            <i class="fas fa-circle-notch text-slate-300"></i>
+                            <span class="text-slate-400">Complete function execution</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ProgressTracker -->
+
+                <!-- @COMPONENT: HelpTips -->
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200 rounded-2xl p-6">
+                    <h4 class="font-semibold text-slate-800 mb-3 flex items-center space-x-2">
+                        <i class="fas fa-star text-blue-500"></i>
+                        <span>💡 Pro Tip</span>
+                    </h4>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Click on any variable box to see its journey through your code! 
+                        You can also hover over the timeline to peek at different steps.
+                    </p>
+                </div>
+                <!-- @END_COMPONENT: HelpTips -->
+            </div>
+            <!-- @END_COMPONENT: AIAssistant -->
+        </div>
+        <!-- @END_COMPONENT: MainLayout -->
+    </main>
+    <!-- @END_COMPONENT: MainContainer -->
+
+    <!-- @COMPONENT: FloatingActions -->
+    <div class="fixed bottom-6 right-6 flex flex-col space-y-3">
+        <!-- Speed Control -->
+        <div class="bg-white rounded-full shadow-lg border border-slate-200 p-3">
+            <button class="flex items-center space-x-2 text-slate-700 hover:text-primary transition-colors">
+                <i class="fas fa-tachometer-alt"></i>
+                <span class="text-sm font-medium">Speed</span>
+            </button>
+        </div>
+        
+        <!-- Celebration Button -->
+        <div class="bg-gradient-to-r from-success to-emerald-600 rounded-full shadow-lg p-3 text-white">
+            <button class="flex items-center space-x-2 hover:scale-110 transition-transform">
+                <i class="fas fa-party-horn"></i>
+                <span class="text-sm font-medium">Celebrate!</span>
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: FloatingActions -->
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, or state management
+            
+            // Animation utilities for educational feedback
+            function celebrateStep() {
+                // TODO: Add confetti animation or success feedback
+                console.log('Step completed successfully!');
+            }
+            
+            function updateVariableBox(variableName, value, type) {
+                // TODO: Animate variable box updates with smooth transitions
+                console.log(`Variable ${variableName} updated to ${value} (${type})`);
+            }
+            
+            function transitionToFunction(functionName) {
+                // TODO: Animate "entering function room" with visual transition
+                console.log(`Entering function: ${functionName}`);
+            }
+            
+            // Timeline scrubber interaction
+            function updateTimelinePosition(stepNumber) {
+                // TODO: Update timeline scrubber position and load step data
+                console.log(`Moving to step: ${stepNumber}`);
+            }
+            
+            // AI explanation generation
+            function generateExplanation(currentStep, variables, context) {
+                // TODO: Call AI service to generate beginner-friendly explanation
+                return "Here's what's happening in your code...";
+            }
+            
+            // Progress tracking and achievements
+            function checkAchievements(completedSteps) {
+                // TODO: Check for unlocked achievements and show celebrations
+                console.log('Checking for new achievements...');
+            }
+        })();
+    </script>
+</body>
+</html>

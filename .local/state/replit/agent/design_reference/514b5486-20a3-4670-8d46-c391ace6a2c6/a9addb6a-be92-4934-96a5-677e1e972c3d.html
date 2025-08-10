@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyVis-AI - AI-Powered Python Debugger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sf': ['Inter', 'system-ui', 'sans-serif'],
+                        'mono': ['Fira Code', 'Monaco', 'Cascadia Code', 'monospace']
+                    },
+                    colors: {
+                        'apple-blue': '#007AFF',
+                        'apple-red': '#FF3B30',
+                        'apple-green': '#34C759',
+                        'apple-orange': '#FF9500',
+                        'apple-yellow': '#FFCC00',
+                        'glass-light': 'rgba(255, 255, 255, 0.8)',
+                        'glass-dark': 'rgba(28, 28, 30, 0.8)',
+                        'surface-light': '#F2F2F7',
+                        'surface-dark': '#1C1C1E',
+                        'secondary-light': '#8E8E93',
+                        'secondary-dark': '#636366'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'slide-in': 'slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'pulse-subtle': 'pulseSubtle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 1s ease-in-out infinite alternate'
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    }
+                }
+            },
+            darkMode: 'class'
+        };
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes pulseSubtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(0, 122, 255, 0.3); }
+            to { box-shadow: 0 0 20px rgba(0, 122, 255, 0.5); }
+        }
+        
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-morphism {
+            background: rgba(28, 28, 30, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .floating-panel {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .floating-panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .dark .floating-panel {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .dark .floating-panel:hover {
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.4);
+        }
+        
+        .code-line {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .code-line:hover {
+            background: rgba(0, 122, 255, 0.05);
+        }
+        
+        .code-line.active {
+            background: rgba(0, 122, 255, 0.1);
+            border-left: 3px solid #007AFF;
+        }
+        
+        .timeline-handle {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .timeline-handle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+        
+        .voice-indicator {
+            animation: pulse-subtle 2s infinite;
+        }
+        
+        .voice-indicator.active {
+            animation: glow 1s infinite alternate;
+            color: #007AFF;
+        }
+        
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+        
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-black font-sf text-gray-900 dark:text-white transition-colors duration-300">
+    <!-- @COMPONENT: AppHeader [contains navigation, theme toggle, voice controls] -->
+    <header class="glass-morphism floating-panel sticky top-0 z-50 border-b border-gray-200/20 dark:border-gray-700/20">
+        <div class="max-w-full px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-apple-blue to-purple-600 flex items-center justify-center shadow-lg">
+                            <i class="fas fa-bug text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-semibold">PyVis-AI</h1>
+                            <p class="text-xs text-secondary-light dark:text-secondary-dark">AI-Powered Python Debugger</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Voice Control -->
+                    <button class="voice-indicator p-3 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" data-event="click:toggleVoice">
+                        <i class="fas fa-microphone text-lg"></i>
+                    </button>
+                    
+                    <!-- Theme Toggle -->
+                    <button class="p-3 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" onclick="toggleTheme()">
+                        <i class="fas fa-moon dark:hidden text-lg"></i>
+                        <i class="fas fa-sun hidden dark:block text-lg"></i>
+                    </button>
+                    
+                    <!-- AI Assistant Toggle -->
+                    <button class="bg-apple-blue text-white px-4 py-2 rounded-xl hover:bg-blue-600 transition-colors flex items-center space-x-2 shadow-lg">
+                        <i class="fas fa-robot"></i>
+                        <span class="text-sm font-medium">AI Assistant</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: AppHeader -->
+
+    <div class="flex h-screen pt-0">
+        <!-- @COMPONENT: CodeEditor [Monaco editor integration with syntax highlighting] -->
+        <div class="flex-1 flex flex-col">
+            <!-- Execution Controls -->
+            <div class="glass-morphism border-b border-gray-200/20 dark:border-gray-700/20 p-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <button class="bg-apple-green text-white px-4 py-2 rounded-xl hover:bg-green-600 transition-all duration-200 flex items-center space-x-2 shadow-lg hover:shadow-xl" data-event="click:runCode">
+                            <i class="fas fa-play text-sm"></i>
+                            <span class="text-sm font-medium">Run</span>
+                        </button>
+                        
+                        <div class="flex items-center space-x-1">
+                            <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" data-event="click:stepOver">
+                                <i class="fas fa-step-forward text-apple-blue"></i>
+                            </button>
+                            <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" data-event="click:stepInto">
+                                <i class="fas fa-level-down-alt text-apple-blue"></i>
+                            </button>
+                            <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" data-event="click:stepOut">
+                                <i class="fas fa-level-up-alt text-apple-blue"></i>
+                            </button>
+                        </div>
+                        
+                        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" data-event="click:reset">
+                            <i class="fas fa-redo text-secondary-light dark:text-secondary-dark"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- One-touch Show Me Button -->
+                    <button class="bg-gradient-to-r from-apple-blue to-purple-600 text-white px-6 py-2 rounded-xl hover:shadow-lg transition-all duration-200 flex items-center space-x-2 animate-pulse-subtle">
+                        <i class="fas fa-magic text-sm"></i>
+                        <span class="text-sm font-medium">Show Me</span>
+                    </button>
+                </div>
+                
+                <!-- Timeline Scrubber -->
+                <div class="mt-4">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-secondary-light dark:text-secondary-dark">Step:</span>
+                        <div class="flex-1 relative">
+                            <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full">
+                                <div class="h-2 bg-apple-blue rounded-full w-1/3 relative">
+                                    <div class="timeline-handle absolute -right-2 -top-1 w-4 h-4 bg-white dark:bg-gray-800 border-2 border-apple-blue rounded-full cursor-pointer"></div>
+                                </div>
+                            </div>
+                            <!-- Timeline markers -->
+                            <div class="absolute top-3 left-0 w-full flex justify-between text-xs text-secondary-light dark:text-secondary-dark">
+                                <span>0</span>
+                                <span>25</span>
+                                <span>50</span>
+                                <span>75</span>
+                                <span>100</span>
+                            </div>
+                        </div>
+                        <span class="text-sm font-mono" data-bind="currentStep">33/100</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Code Editor Area -->
+            <div class="flex-1 relative">
+                <div class="absolute inset-0 font-mono text-sm">
+                    <!-- Monaco Editor Mock -->
+                    <div class="h-full bg-surface-light dark:bg-surface-dark p-6 overflow-auto">
+                        <div class="space-y-1">
+                            <!-- Line numbers and code content -->
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">1</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span class="text-purple-600 dark:text-purple-400">def</span> 
+                                    <span class="text-blue-600 dark:text-blue-400">factorial</span><span>(</span><span class="text-orange-600 dark:text-orange-400">n</span><span>):</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">2</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span class="ml-8 text-gray-500 dark:text-gray-400">"""Calculate factorial of n"""</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">3</div>
+                                <div class="code-line active flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span class="ml-8">
+                                        <span class="text-purple-600 dark:text-purple-400">if</span> 
+                                        <span class="text-orange-600 dark:text-orange-400">n</span> 
+                                        <span class="text-apple-blue"><=</span> 
+                                        <span class="text-green-600 dark:text-green-400">1</span><span>:</span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">4</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span class="ml-16">
+                                        <span class="text-purple-600 dark:text-purple-400">return</span> 
+                                        <span class="text-green-600 dark:text-green-400">1</span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">5</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span class="ml-8">
+                                        <span class="text-purple-600 dark:text-purple-400">return</span> 
+                                        <span class="text-orange-600 dark:text-orange-400">n</span> 
+                                        <span class="text-apple-blue">*</span> 
+                                        <span class="text-blue-600 dark:text-blue-400">factorial</span><span>(</span><span class="text-orange-600 dark:text-orange-400">n</span> <span class="text-apple-blue">-</span> <span class="text-green-600 dark:text-green-400">1</span><span>)</span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">6</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded"></div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">7</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span class="text-gray-500 dark:text-gray-400"># Test the function</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">8</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span>
+                                        <span class="text-orange-600 dark:text-orange-400">result</span> 
+                                        <span class="text-apple-blue">=</span> 
+                                        <span class="text-blue-600 dark:text-blue-400">factorial</span><span>(</span><span class="text-green-600 dark:text-green-400">5</span><span>)</span>
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4">
+                                <div class="text-secondary-light dark:text-secondary-dark text-right w-8 select-none">9</div>
+                                <div class="code-line flex-1 py-1 px-2 rounded cursor-pointer" data-event="click:showLineExplanation">
+                                    <span>
+                                        <span class="text-blue-600 dark:text-blue-400">print</span><span>(</span><span class="text-green-600 dark:text-green-400">"Factorial of 5:"</span><span>, </span><span class="text-orange-600 dark:text-orange-400">result</span><span>)</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: CodeEditor -->
+
+        <!-- @COMPONENT: VisualizationPanels [call stack, variables, heap graph] -->
+        <div class="w-96 flex flex-col border-l border-gray-200/20 dark:border-gray-700/20">
+            <!-- Call Stack Panel -->
+            <div class="glass-morphism floating-panel m-4 rounded-2xl p-4 animate-fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold text-sm flex items-center space-x-2">
+                        <i class="fas fa-layer-group text-apple-blue"></i>
+                        <span>Call Stack</span>
+                    </h3>
+                    <button class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i class="fas fa-expand text-xs text-secondary-light dark:text-secondary-dark"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-2" data-mock="true">
+                    <div class="bg-apple-blue/10 border border-apple-blue/20 rounded-lg p-3 animate-slide-in">
+                        <div class="text-sm font-medium">factorial</div>
+                        <div class="text-xs text-secondary-light dark:text-secondary-dark">Line 3 • factorial.py</div>
+                        <div class="mt-2 text-xs">
+                            <span class="bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">n = 5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                        <div class="text-sm font-medium">__main__</div>
+                        <div class="text-xs text-secondary-light dark:text-secondary-dark">Line 8 • factorial.py</div>
+                        <div class="mt-2 text-xs">
+                            <span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">result = ?</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Variables Panel -->
+            <div class="glass-morphism floating-panel m-4 rounded-2xl p-4 animate-fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold text-sm flex items-center space-x-2">
+                        <i class="fas fa-database text-apple-green"></i>
+                        <span>Variables</span>
+                    </h3>
+                    <button class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                        <i class="fas fa-search text-xs text-secondary-light dark:text-secondary-dark"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-3" data-mock="true">
+                    <div>
+                        <div class="text-xs font-semibold text-secondary-light dark:text-secondary-dark mb-2">LOCALS</div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between py-2 px-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-caret-right text-xs text-secondary-light dark:text-secondary-dark"></i>
+                                    <span class="text-sm font-mono">n</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-secondary-light dark:text-secondary-dark">int</span>
+                                    <span class="text-sm font-mono text-apple-blue">5</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="text-xs font-semibold text-secondary-light dark:text-secondary-dark mb-2">GLOBALS</div>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between py-2 px-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-caret-right text-xs text-secondary-light dark:text-secondary-dark"></i>
+                                    <span class="text-sm font-mono">factorial</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-secondary-light dark:text-secondary-dark">function</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-between py-2 px-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer transition-colors">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-caret-right text-xs text-secondary-light dark:text-secondary-dark"></i>
+                                    <span class="text-sm font-mono">result</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs text-secondary-light dark:text-secondary-dark">undefined</span>
+                                    <span class="text-sm font-mono text-secondary-light dark:text-secondary-dark">?</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Heap Visualization Panel -->
+            <div class="glass-morphism floating-panel m-4 rounded-2xl p-4 flex-1 animate-fade-in">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold text-sm flex items-center space-x-2">
+                        <i class="fas fa-project-diagram text-apple-orange"></i>
+                        <span>Memory Graph</span>
+                    </h3>
+                    <div class="flex items-center space-x-2">
+                        <button class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                            <i class="fas fa-search-plus text-xs text-secondary-light dark:text-secondary-dark"></i>
+                        </button>
+                        <button class="p-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+                            <i class="fas fa-search-minus text-xs text-secondary-light dark:text-secondary-dark"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Cytoscape.js Mock Visualization -->
+                <div class="bg-surface-light dark:bg-surface-dark rounded-xl p-4 h-64 relative overflow-hidden" data-implementation="Cytoscape.js heap visualization">
+                    <!-- Graph nodes and edges visualization -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="relative">
+                            <!-- Function node -->
+                            <div class="absolute top-4 left-8 bg-apple-blue text-white px-3 py-2 rounded-lg text-xs font-medium shadow-lg">
+                                factorial()
+                                <div class="absolute -bottom-1 left-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-apple-blue transform -translate-x-1/2"></div>
+                            </div>
+                            
+                            <!-- Variable node -->
+                            <div class="absolute top-20 left-12 bg-apple-green text-white px-3 py-2 rounded-lg text-xs font-medium shadow-lg">
+                                n: 5
+                            </div>
+                            
+                            <!-- Connection line -->
+                            <svg class="absolute top-16 left-16 w-8 h-8 text-apple-blue" fill="currentColor">
+                                <path d="M4 4 L4 20 M4 12 L20 12" stroke="currentColor" stroke-width="2" fill="none"/>
+                                <polygon points="16,8 20,12 16,16" fill="currentColor"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: VisualizationPanels -->
+
+        <!-- @COMPONENT: AIAssistantPanel [conversational AI explanations] -->
+        <div class="w-80 border-l border-gray-200/20 dark:border-gray-700/20 flex flex-col">
+            <div class="glass-morphism p-4 border-b border-gray-200/20 dark:border-gray-700/20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-apple-blue to-purple-600 flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-sm">AI Assistant</h3>
+                        <p class="text-xs text-secondary-light dark:text-secondary-dark">Powered by Cohere AI</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex-1 p-4 space-y-4 overflow-y-auto">
+                <!-- AI Conversation -->
+                <div class="space-y-4" data-mock="true">
+                    <div class="bg-gray-100 dark:bg-gray-800 rounded-2xl p-4 animate-fade-in">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-apple-blue flex items-center justify-center flex-shrink-0 mt-1">
+                                <i class="fas fa-robot text-white text-xs"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm leading-relaxed">
+                                    We're checking if <code class="bg-apple-blue/10 text-apple-blue px-1 py-0.5 rounded text-xs">n <= 1</code> to see if we've reached the base case of our recursive factorial function. Since n is 5, this condition is false, so we'll continue to the next line.
+                                </p>
+                                <div class="mt-3 flex items-center space-x-2">
+                                    <button class="text-xs text-apple-blue hover:text-blue-600 transition-colors">
+                                        <i class="fas fa-thumbs-up mr-1"></i>Helpful
+                                    </button>
+                                    <button class="text-xs text-secondary-light dark:text-secondary-dark hover:text-apple-blue transition-colors">
+                                        <i class="fas fa-question-circle mr-1"></i>Ask Follow-up
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-apple-blue text-white rounded-2xl p-4 ml-8 animate-fade-in">
+                        <p class="text-sm leading-relaxed">
+                            Why is n equal to 5 here?
+                        </p>
+                        <div class="mt-2 text-xs text-blue-100">You • just now</div>
+                    </div>
+                    
+                    <div class="bg-gray-100 dark:bg-gray-800 rounded-2xl p-4 animate-fade-in">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-apple-blue flex items-center justify-center flex-shrink-0 mt-1">
+                                <i class="fas fa-robot text-white text-xs"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm leading-relaxed">
+                                    Great question! The value 5 comes from line 8 where we called <code class="bg-apple-blue/10 text-apple-blue px-1 py-0.5 rounded text-xs">factorial(5)</code>. This 5 was passed as the parameter 'n' to our function, so inside the factorial function, n now holds the value 5.
+                                </p>
+                                <div class="mt-3 flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <button class="text-xs text-apple-blue hover:text-blue-600 transition-colors">
+                                            <i class="fas fa-thumbs-up mr-1"></i>Helpful
+                                        </button>
+                                        <button class="text-xs text-secondary-light dark:text-secondary-dark hover:text-apple-blue transition-colors">
+                                            <i class="fas fa-lightbulb mr-1"></i>More Details
+                                        </button>
+                                    </div>
+                                    <button class="text-xs text-apple-blue hover:text-blue-600 transition-colors">
+                                        <i class="fas fa-microphone mr-1"></i>Voice
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Input Area -->
+            <div class="glass-morphism p-4 border-t border-gray-200/20 dark:border-gray-700/20">
+                <div class="flex items-center space-x-3">
+                    <div class="flex-1 relative">
+                        <input 
+                            type="text" 
+                            placeholder="Ask me anything about this code..."
+                            class="w-full bg-surface-light dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue/20 focus:border-apple-blue transition-all"
+                            data-event="keypress:handleAIInput"
+                        />
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-apple-blue hover:text-blue-600 transition-colors">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <button class="voice-indicator p-3 rounded-xl bg-apple-blue text-white hover:bg-blue-600 transition-colors shadow-lg">
+                        <i class="fas fa-microphone text-sm"></i>
+                    </button>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <button class="bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full text-xs hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" data-event="click:explainStep">
+                        Explain this step
+                    </button>
+                    <button class="bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full text-xs hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" data-event="click:whyVariable">
+                        Why is this variable...?
+                    </button>
+                    <button class="bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full text-xs hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors" data-event="click:suggestFix">
+                        Suggest fixes
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AIAssistantPanel -->
+    </div>
+
+    <!-- @COMPONENT: FloatingElements [popovers, notifications, voice feedback] -->
+    <!-- Contextual Popover (hidden by default) -->
+    <div id="contextPopover" class="fixed z-50 hidden">
+        <div class="glass-morphism floating-panel rounded-2xl p-4 max-w-sm animate-fade-in shadow-2xl">
+            <div class="flex items-start space-x-3">
+                <div class="w-8 h-8 rounded-full bg-apple-blue flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-lightbulb text-white text-sm"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-medium text-sm mb-2">Line Explanation</h4>
+                    <p class="text-sm text-secondary-light dark:text-secondary-dark leading-relaxed" data-mock="true">
+                        This conditional statement checks if the input parameter 'n' is less than or equal to 1, which serves as the base case for our recursive factorial function.
+                    </p>
+                    <div class="mt-3 flex items-center space-x-2">
+                        <button class="text-xs text-apple-blue hover:text-blue-600 transition-colors">
+                            <i class="fas fa-microphone mr-1"></i>Read Aloud
+                        </button>
+                        <button class="text-xs text-apple-blue hover:text-blue-600 transition-colors">
+                            <i class="fas fa-question-circle mr-1"></i>Ask More
+                        </button>
+                    </div>
+                </div>
+                <button class="text-secondary-light dark:text-secondary-dark hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Feedback Indicator -->
+    <div id="voiceFeedback" class="fixed bottom-6 left-6 z-50 hidden">
+        <div class="glass-morphism floating-panel rounded-2xl p-4 animate-fade-in">
+            <div class="flex items-center space-x-3">
+                <div class="voice-indicator active">
+                    <i class="fas fa-microphone text-apple-blue text-lg"></i>
+                </div>
+                <div>
+                    <div class="text-sm font-medium">Listening...</div>
+                    <div class="text-xs text-secondary-light dark:text-secondary-dark">Say "explain this" or "show me"</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notificationToast" class="fixed top-20 right-6 z-50 hidden">
+        <div class="glass-morphism floating-panel rounded-2xl p-4 animate-fade-in min-w-80">
+            <div class="flex items-start space-x-3">
+                <div class="w-8 h-8 rounded-full bg-apple-green flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-check text-white text-sm"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-medium text-sm">Code Execution Started</h4>
+                    <p class="text-sm text-secondary-light dark:text-secondary-dark mt-1">
+                        Your factorial function is now running step-by-step. Click anywhere in the code for explanations.
+                    </p>
+                </div>
+                <button class="text-secondary-light dark:text-secondary-dark hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: FloatingElements -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        (function() {
+            // Theme management
+            window.toggleTheme = function() {
+                const html = document.documentElement;
+                html.classList.toggle('dark');
+                localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+            };
+            
+            // Initialize theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+            
+            // Simulate interactions
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('[data-event]');
+                if (target) {
+                    const event = target.getAttribute('data-event');
+                    
+                    // Show notification for run button
+                    if (event.includes('runCode')) {
+                        showNotification();
+                        setTimeout(hideNotification, 3000);
+                    }
+                    
+                    // Show popover for line explanations
+                    if (event.includes('showLineExplanation')) {
+                        showContextPopover(e);
+                    }
+                    
+                    // Toggle voice indicators
+                    if (event.includes('toggleVoice')) {
+                        toggleVoiceFeedback();
+                    }
+                }
+            });
+            
+            // Show notification
+            function showNotification() {
+                const toast = document.getElementById('notificationToast');
+                toast.classList.remove('hidden');
+            }
+            
+            function hideNotification() {
+                const toast = document.getElementById('notificationToast');
+                toast.classList.add('hidden');
+            }
+            
+            // Show context popover
+            function showContextPopover(event) {
+                const popover = document.getElementById('contextPopover');
+                popover.classList.remove('hidden');
+                popover.style.left = event.pageX + 'px';
+                popover.style.top = (event.pageY - 100) + 'px';
+                
+                setTimeout(() => {
+                    popover.classList.add('hidden');
+                }, 4000);
+            }
+            
+            // Toggle voice feedback
+            function toggleVoiceFeedback() {
+                const feedback = document.getElementById('voiceFeedback');
+                feedback.classList.toggle('hidden');
+                
+                if (!feedback.classList.contains('hidden')) {
+                    setTimeout(() => {
+                        feedback.classList.add('hidden');
+                    }, 3000);
+                }
+            }
+            
+            // Simulate timeline updates
+            let currentStep = 33;
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    currentStep = Math.min(100, currentStep + Math.floor(Math.random() * 3));
+                    const timeline = document.querySelector('.timeline-handle').parentElement;
+                    timeline.style.width = `${currentStep}%`;
+                    
+                    const stepDisplay = document.querySelector('[data-bind="currentStep"]');
+                    if (stepDisplay) {
+                        stepDisplay.textContent = `${currentStep}/100`;
+                    }
+                }
+            }, 2000);
+            
+            // Add smooth interactions for floating panels
+            document.querySelectorAll('.floating-panel').forEach(panel => {
+                panel.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                panel.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+        })();
+    </script>
+</body>
+</html>

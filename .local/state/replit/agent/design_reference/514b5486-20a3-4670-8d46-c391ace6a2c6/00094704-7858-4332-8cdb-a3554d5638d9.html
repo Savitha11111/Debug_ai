@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyVis-AI - Python Visual Debugger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'mono': ['JetBrains Mono', 'Fira Code', 'Monaco', 'Cascadia Code', 'Roboto Mono', 'monospace'],
+                        'sans': ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    },
+                    colors: {
+                        'editor-dark': '#0F172A',
+                        'editor-light': '#FFFFFF',
+                        'panel-dark': '#1E293B',
+                        'panel-light': '#F8FAFC'
+                    }
+                }
+            },
+            darkMode: 'class'
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans transition-colors duration-200">
+    <!-- @COMPONENT: AppLayout -->
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <!-- @COMPONENT: Header -->
+        <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-bug text-white text-sm"></i>
+                        </div>
+                        <h1 class="text-xl font-bold text-slate-900 dark:text-slate-100">PyVis-AI</h1>
+                        <span class="text-sm text-slate-500 dark:text-slate-400">Python Visual Debugger</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Execution Controls -->
+                    <div class="flex items-center space-x-2 bg-slate-100 dark:bg-slate-700 rounded-lg p-1">
+                        <button data-event="click:runCode" class="px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-md text-sm font-medium transition-colors">
+                            <i class="fas fa-play mr-1"></i> Run
+                        </button>
+                        <button data-event="click:stepOver" class="px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium transition-colors">
+                            <i class="fas fa-step-forward mr-1"></i> Step
+                        </button>
+                        <button data-event="click:stepInto" class="px-3 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-md text-sm font-medium transition-colors">
+                            <i class="fas fa-arrow-down mr-1"></i> Into
+                        </button>
+                        <button data-event="click:reset" class="px-3 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-md text-sm font-medium transition-colors">
+                            <i class="fas fa-redo mr-1"></i> Reset
+                        </button>
+                    </div>
+                    
+                    <!-- Theme Toggle -->
+                    <button data-event="click:toggleTheme" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                        <i class="fas fa-sun text-slate-600 dark:text-slate-400"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- Main Content -->
+        <main class="flex-1 flex overflow-hidden">
+            <!-- Left Panel - Code Editor -->
+            <!-- @COMPONENT: CodeEditor -->
+            <div class="flex-1 flex flex-col min-w-0">
+                <div class="bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 h-full flex flex-col">
+                    <!-- Editor Header -->
+                    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-700">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-file-code text-blue-500"></i>
+                            <span class="text-sm font-medium">main.py</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+                            <span>Python 3.11</span>
+                            <span>•</span>
+                            <span data-bind="editor.lineCount">12 lines</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Monaco Editor Container -->
+                    <div class="flex-1 relative">
+                        <!-- @FUNCTIONALITY: This should integrate Monaco Editor with Python syntax highlighting -->
+                        <div class="h-full w-full font-mono text-sm bg-slate-900 dark:bg-slate-900 text-slate-100 p-4" data-mock="true" data-implementation="Monaco Editor Component">
+                            <div class="space-y-1">
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">1</span>
+                                    <span class="text-purple-400">def</span>
+                                    <span class="text-blue-300 ml-2">fibonacci</span>
+                                    <span class="text-slate-300">(</span>
+                                    <span class="text-orange-300">n</span>
+                                    <span class="text-slate-300">):</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">2</span>
+                                    <span class="ml-4 text-slate-400"># Base cases</span>
+                                </div>
+                                <div class="flex bg-yellow-500/20 border-l-2 border-yellow-500">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">3</span>
+                                    <span class="ml-4 text-purple-400">if</span>
+                                    <span class="text-orange-300 ml-2">n</span>
+                                    <span class="text-slate-300 ml-2">&lt;=</span>
+                                    <span class="text-green-400 ml-2">1</span>
+                                    <span class="text-slate-300">:</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">4</span>
+                                    <span class="ml-8 text-purple-400">return</span>
+                                    <span class="text-orange-300 ml-2">n</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">5</span>
+                                    <span class="text-slate-400"># Recursive case</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">6</span>
+                                    <span class="ml-4 text-purple-400">return</span>
+                                    <span class="text-blue-300 ml-2">fibonacci</span>
+                                    <span class="text-slate-300">(</span>
+                                    <span class="text-orange-300">n</span>
+                                    <span class="text-slate-300 ml-1">-</span>
+                                    <span class="text-green-400 ml-1">1</span>
+                                    <span class="text-slate-300">) +</span>
+                                    <span class="text-blue-300 ml-2">fibonacci</span>
+                                    <span class="text-slate-300">(</span>
+                                    <span class="text-orange-300">n</span>
+                                    <span class="text-slate-300 ml-1">-</span>
+                                    <span class="text-green-400 ml-1">2</span>
+                                    <span class="text-slate-300">)</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">7</span>
+                                    <span>&nbsp;</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">8</span>
+                                    <span class="text-slate-400"># Test the function</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">9</span>
+                                    <span class="text-orange-300">result</span>
+                                    <span class="text-slate-300 ml-2">=</span>
+                                    <span class="text-blue-300 ml-2">fibonacci</span>
+                                    <span class="text-slate-300">(</span>
+                                    <span class="text-green-400">5</span>
+                                    <span class="text-slate-300">)</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-8 text-slate-500 text-right pr-2 select-none">10</span>
+                                    <span class="text-blue-300">print</span>
+                                    <span class="text-slate-300">(</span>
+                                    <span class="text-green-400">"Fibonacci(5) ="</span>
+                                    <span class="text-slate-300">,</span>
+                                    <span class="text-orange-300 ml-2">result</span>
+                                    <span class="text-slate-300">)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Scrubber -->
+                    <div class="border-t border-slate-200 dark:border-slate-700 p-4">
+                        <div class="mb-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                            <span>Execution Timeline</span>
+                            <span data-bind="timeline.currentStep">Step 3 of 15</span>
+                        </div>
+                        <!-- @FUNCTIONALITY: Interactive timeline scrubber for stepping through execution -->
+                        <div class="relative">
+                            <div class="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-500 rounded-full" style="width: 20%" data-bind="timeline.progress"></div>
+                            </div>
+                            <!-- Timeline markers -->
+                            <div class="absolute top-0 left-0 w-full h-2 pointer-events-none">
+                                <!-- Step markers -->
+                                <div class="absolute w-1 h-4 bg-green-500 rounded-full transform -translate-x-0.5 -translate-y-1" style="left: 6.67%"></div>
+                                <div class="absolute w-1 h-4 bg-blue-500 rounded-full transform -translate-x-0.5 -translate-y-1" style="left: 13.33%"></div>
+                                <div class="absolute w-1 h-4 bg-yellow-500 rounded-full transform -translate-x-0.5 -translate-y-1" style="left: 20%"></div>
+                                <div class="absolute w-1 h-4 bg-red-500 rounded-full transform -translate-x-0.5 -translate-y-1" style="left: 40%"></div>
+                            </div>
+                            <!-- Draggable handle -->
+                            <div class="absolute w-4 h-4 bg-blue-500 border-2 border-white dark:border-slate-800 rounded-full transform -translate-x-2 -translate-y-1 cursor-pointer shadow-lg" style="left: 20%" data-event="drag:updateTimeline"></div>
+                        </div>
+                        <div class="mt-2 flex justify-between text-xs text-slate-400">
+                            <span>Start</span>
+                            <span>Function Calls</span>
+                            <span>Current</span>
+                            <span>End</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: CodeEditor -->
+
+            <!-- Right Panel - Debug Information -->
+            <!-- @COMPONENT: DebugPanel -->
+            <div class="w-96 flex flex-col bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700">
+                <!-- Call Stack Panel -->
+                <div class="flex-1 border-b border-slate-200 dark:border-slate-700">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-700">
+                        <h3 class="font-semibold text-sm flex items-center">
+                            <i class="fas fa-layer-group text-blue-500 mr-2"></i>
+                            Call Stack
+                        </h3>
+                    </div>
+                    <div class="p-3 space-y-2 h-48 overflow-y-auto" data-mock="true">
+                        <!-- @MAP: stackFrames.map(frame => ( -->
+                        <div class="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-sm font-medium text-blue-700 dark:text-blue-300" data-bind="frame.function">fibonacci</span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400" data-bind="frame.line">line 3</span>
+                            </div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300 mt-1" data-bind="frame.file">main.py</div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        
+                        <div class="bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg p-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-sm font-medium" data-bind="frame.function">fibonacci</span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400" data-bind="frame.line">line 9</span>
+                            </div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300 mt-1" data-bind="frame.file">main.py</div>
+                        </div>
+                        
+                        <div class="bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg p-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-sm font-medium" data-bind="frame.function">&lt;module&gt;</span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400" data-bind="frame.line">line 9</span>
+                            </div>
+                            <div class="text-xs text-slate-600 dark:text-slate-300 mt-1" data-bind="frame.file">main.py</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Variables Panel -->
+                <div class="flex-1 border-b border-slate-200 dark:border-slate-700">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-700">
+                        <h3 class="font-semibold text-sm flex items-center">
+                            <i class="fas fa-database text-green-500 mr-2"></i>
+                            Variables
+                        </h3>
+                    </div>
+                    <div class="p-3 h-64 overflow-y-auto" data-mock="true">
+                        <!-- Locals -->
+                        <div class="mb-4">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-chevron-down text-xs text-slate-400 mr-1"></i>
+                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">Locals</span>
+                            </div>
+                            <div class="ml-4 space-y-1">
+                                <!-- @MAP: variables.locals.map(variable => ( -->
+                                <div class="flex items-center justify-between py-1 px-2 rounded hover:bg-slate-100 dark:hover:bg-slate-700">
+                                    <span class="font-mono text-sm text-slate-600 dark:text-slate-400" data-bind="variable.name">n</span>
+                                    <span class="font-mono text-sm text-blue-600 dark:text-blue-400" data-bind="variable.value">5</span>
+                                    <span class="text-xs text-slate-500" data-bind="variable.type">int</span>
+                                </div>
+                                <!-- @END_MAP )) -->
+                                <div class="flex items-center justify-between py-1 px-2 rounded hover:bg-slate-100 dark:hover:bg-slate-700">
+                                    <span class="font-mono text-sm text-slate-600 dark:text-slate-400">result</span>
+                                    <span class="font-mono text-sm text-green-600 dark:text-green-400">8</span>
+                                    <span class="text-xs text-slate-500">int</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Globals -->
+                        <div>
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-chevron-right text-xs text-slate-400 mr-1"></i>
+                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">Globals</span>
+                                <span class="text-xs text-slate-500 ml-2">(collapsed)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Heap Visualization -->
+                <div class="flex-1">
+                    <div class="p-4 border-b border-slate-200 dark:border-slate-700">
+                        <h3 class="font-semibold text-sm flex items-center">
+                            <i class="fas fa-project-diagram text-purple-500 mr-2"></i>
+                            Object Graph
+                        </h3>
+                    </div>
+                    <div class="p-3 h-48 overflow-hidden" data-mock="true">
+                        <!-- @FUNCTIONALITY: This should implement Cytoscape.js for heap object visualization -->
+                        <div class="w-full h-full bg-slate-50 dark:bg-slate-900 rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 flex items-center justify-center" data-implementation="Cytoscape.js Graph Component">
+                            <div class="text-center">
+                                <div class="flex justify-center space-x-4 mb-2">
+                                    <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">n</div>
+                                    <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold">5</div>
+                                </div>
+                                <div class="flex justify-center">
+                                    <div class="w-12 h-8 bg-purple-500 rounded-lg flex items-center justify-center text-white text-xs font-bold">func</div>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Interactive object graph</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: DebugPanel -->
+
+            <!-- AI Assistant Panel -->
+            <!-- @COMPONENT: AIPanel -->
+            <div class="w-80 bg-white dark:bg-slate-800 flex flex-col">
+                <div class="p-4 border-b border-slate-200 dark:border-slate-700">
+                    <h3 class="font-semibold text-sm flex items-center">
+                        <i class="fas fa-robot text-indigo-500 mr-2"></i>
+                        AI Assistant
+                        <span class="ml-auto bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs px-2 py-1 rounded-full">GPT-4</span>
+                    </h3>
+                </div>
+                
+                <!-- AI Explanation -->
+                <div class="flex-1 p-4 overflow-y-auto">
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/30 dark:to-indigo-900/30 rounded-lg p-4 mb-4" data-mock="true">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-indigo-500 rounded-full flex items-center justify-center">
+                                <i class="fas fa-lightbulb text-white text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-slate-700 dark:text-slate-300" data-bind="ai.currentExplanation">
+                                    <strong>Current Step:</strong> The function is checking if <code class="bg-slate-200 dark:bg-slate-700 px-1 rounded">n ≤ 1</code>. Since n=5, this condition is false, so we'll continue to the recursive case on line 6.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Variable Analysis -->
+                    <div class="bg-green-50 dark:bg-green-900/30 rounded-lg p-4 mb-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                                <i class="fas fa-search text-white text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-slate-700 dark:text-slate-300">
+                                    <strong>Variable 'n':</strong> Currently holds the value 5, passed from the initial function call. This is the input parameter for calculating the 5th Fibonacci number.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Execution Summary -->
+                    <div class="bg-amber-50 dark:bg-amber-900/30 rounded-lg p-4">
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center">
+                                <i class="fas fa-chart-line text-white text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm text-slate-700 dark:text-slate-300">
+                                    <strong>Progress:</strong> We're at the beginning of the recursive Fibonacci calculation. This will create multiple stack frames as the function calls itself with smaller values.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Controls -->
+                <div class="border-t border-slate-200 dark:border-slate-700 p-4">
+                    <div class="space-y-2">
+                        <button data-event="click:explainStep" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-comment-dots mr-2"></i>
+                            Explain Current Step
+                        </button>
+                        <button data-event="click:analyzeVariable" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-microscope mr-2"></i>
+                            Analyze Selected Variable
+                        </button>
+                        <button data-event="click:summarizeExecution" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2 px-3 rounded-lg text-sm font-medium transition-colors">
+                            <i class="fas fa-list-ul mr-2"></i>
+                            Summarize Execution
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: AIPanel -->
+        </main>
+        
+        <!-- Status Bar -->
+        <!-- @COMPONENT: StatusBar -->
+        <footer class="bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 px-6 py-2">
+            <div class="flex items-center justify-between text-sm">
+                <div class="flex items-center space-x-4 text-slate-600 dark:text-slate-400">
+                    <div class="flex items-center space-x-1">
+                        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                        <span>Pyodide Ready</span>
+                    </div>
+                    <span data-bind="execution.status">Paused at line 3</span>
+                    <span data-bind="execution.time">Execution time: 0.45s</span>
+                </div>
+                
+                <div class="flex items-center space-x-4 text-slate-600 dark:text-slate-400">
+                    <span data-bind="memory.usage">Memory: 2.4 MB</span>
+                    <span data-bind="performance.fps">60 FPS</span>
+                    <div class="flex items-center space-x-1">
+                        <i class="fas fa-shield-alt text-green-500"></i>
+                        <span>Sandboxed</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        <!-- @END_COMPONENT: StatusBar -->
+    </div>
+    <!-- @END_COMPONENT: AppLayout -->
+
+    <!-- Loading Overlay for Code Execution -->
+    <!-- @COMPONENT: LoadingOverlay [hidden by default] -->
+    <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden" data-loading-overlay>
+        <div class="flex items-center justify-center h-full">
+            <div class="bg-white dark:bg-slate-800 rounded-lg p-6 shadow-xl max-w-sm w-full mx-4">
+                <div class="text-center">
+                    <div class="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+                    <h3 class="text-lg font-semibold mb-2">Executing Python Code</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">Setting up Pyodide runtime and tracing execution...</p>
+                    <div class="bg-slate-100 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                        <div class="bg-blue-500 h-full rounded-full transition-all duration-300" style="width: 60%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoadingOverlay -->
+
+    <script>
+        // TODO: Implement Pyodide integration for Python execution
+        // TODO: Implement Monaco Editor integration
+        // TODO: Implement sys.settrace for step-by-step execution capture
+        // TODO: Implement AI API integration for code explanations
+        // TODO: Implement Cytoscape.js for heap visualization
+        
+        (function() {
+            // Theme Toggle Functionality
+            const themeToggle = document.querySelector('[data-event="click:toggleTheme"]');
+            const html = document.documentElement;
+            
+            // Initialize theme from localStorage or default to light
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            if (currentTheme === 'dark') {
+                html.classList.add('dark');
+            }
+            
+            themeToggle?.addEventListener('click', () => {
+                const isDark = html.classList.contains('dark');
+                if (isDark) {
+                    html.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                    themeToggle.innerHTML = '<i class="fas fa-moon text-slate-600 dark:text-slate-400"></i>';
+                } else {
+                    html.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                    themeToggle.innerHTML = '<i class="fas fa-sun text-slate-600 dark:text-slate-400"></i>';
+                }
+            });
+            
+            // Update theme toggle icon based on current theme
+            if (currentTheme === 'dark') {
+                themeToggle.innerHTML = '<i class="fas fa-sun text-slate-600 dark:text-slate-400"></i>';
+            } else {
+                themeToggle.innerHTML = '<i class="fas fa-moon text-slate-600 dark:text-slate-400"></i>';
+            }
+            
+            // Execution Controls Mock Behavior
+            const runButton = document.querySelector('[data-event="click:runCode"]');
+            const stepButton = document.querySelector('[data-event="click:stepOver"]');
+            const intoButton = document.querySelector('[data-event="click:stepInto"]');
+            const resetButton = document.querySelector('[data-event="click:reset"]');
+            const loadingOverlay = document.querySelector('[data-loading-overlay]');
+            
+            runButton?.addEventListener('click', () => {
+                console.log('🚀 Starting Python execution...');
+                loadingOverlay?.classList.remove('hidden');
+                
+                // Simulate execution delay
+                setTimeout(() => {
+                    loadingOverlay?.classList.add('hidden');
+                    console.log('✅ Code execution complete');
+                }, 2000);
+            });
+            
+            stepButton?.addEventListener('click', () => {
+                console.log('⏭️ Step over executed');
+                // TODO: Implement step over logic
+            });
+            
+            intoButton?.addEventListener('click', () => {
+                console.log('⬇️ Step into executed');
+                // TODO: Implement step into logic
+            });
+            
+            resetButton?.addEventListener('click', () => {
+                console.log('🔄 Execution reset');
+                // TODO: Implement reset logic
+            });
+            
+            // AI Assistant Mock Interactions
+            const explainButton = document.querySelector('[data-event="click:explainStep"]');
+            const analyzeButton = document.querySelector('[data-event="click:analyzeVariable"]');
+            const summarizeButton = document.querySelector('[data-event="click:summarizeExecution"]');
+            
+            explainButton?.addEventListener('click', () => {
+                console.log('🤖 AI explaining current step...');
+                // TODO: Implement AI explanation API call
+            });
+            
+            analyzeButton?.addEventListener('click', () => {
+                console.log('🔍 AI analyzing selected variable...');
+                // TODO: Implement variable analysis
+            });
+            
+            summarizeButton?.addEventListener('click', () => {
+                console.log('📋 AI summarizing execution...');
+                // TODO: Implement execution summary
+            });
+            
+            // Timeline Scrubber Mock Behavior
+            const timelineHandle = document.querySelector('[data-event="drag:updateTimeline"]');
+            
+            timelineHandle?.addEventListener('mousedown', (e) => {
+                console.log('🎯 Timeline scrubber interaction started');
+                // TODO: Implement timeline scrubbing logic
+                e.preventDefault();
+            });
+            
+            console.log('🎉 PyVis-AI mockup initialized');
+        })();
+    </script>
+</body>
+</html>

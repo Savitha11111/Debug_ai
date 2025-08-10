@@ -16,9 +16,6 @@ COPY . .
 # Build the client application
 RUN npm run build
 
-# Remove dev dependencies to reduce image size
-RUN npm ci --only=production && npm cache clean --force
-
 # Set environment variables
 ENV NODE_ENV=production
 ENV PORT=5000

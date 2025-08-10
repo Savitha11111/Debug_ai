@@ -1,0 +1,565 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PyVis-AI - Revolutionary Code Visualization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'navy': '#1a1b26',
+                        'panel': '#24283b',
+                        'accent': '#7c3aed',
+                        'success': '#10b981',
+                        'warning': '#f59e0b',
+                        'danger': '#ef4444',
+                        'text': '#c0caf5',
+                        'muted': '#565f89'
+                    },
+                    fontFamily: {
+                        'mono': ['JetBrains Mono', 'monospace'],
+                        'sans': ['Inter', 'sans-serif']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s infinite',
+                        'bounce-gentle': 'bounce 2s infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate'
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 5px #7c3aed' },
+                            '100%': { boxShadow: '0 0 20px #7c3aed, 0 0 30px #7c3aed' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-navy text-text font-sans overflow-hidden h-screen">
+    <!-- @COMPONENT: MainLayout -->
+    <div class="flex flex-col h-screen">
+        <!-- Header Navigation -->
+        <!-- @COMPONENT: Header -->
+        <header class="bg-panel border-b border-muted/20 px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-accent to-purple-600 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-eye text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-text">PyVis-AI</h1>
+                    <span class="text-xs bg-accent/20 text-accent px-2 py-1 rounded-full">BETA</span>
+                </div>
+                
+                <!-- Execution Controls -->
+                <div class="flex items-center space-x-2 ml-8">
+                    <button class="bg-success hover:bg-success/80 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-all">
+                        <i class="fas fa-play text-sm"></i>
+                        <span class="text-sm font-medium">Run</span>
+                    </button>
+                    <button class="bg-panel hover:bg-muted/20 text-text px-3 py-2 rounded-lg transition-all" title="Step Over">
+                        <i class="fas fa-step-forward text-sm"></i>
+                    </button>
+                    <button class="bg-panel hover:bg-muted/20 text-text px-3 py-2 rounded-lg transition-all" title="Step Into">
+                        <i class="fas fa-level-down-alt text-sm"></i>
+                    </button>
+                    <button class="bg-panel hover:bg-muted/20 text-text px-3 py-2 rounded-lg transition-all" title="Step Out">
+                        <i class="fas fa-level-up-alt text-sm"></i>
+                    </button>
+                    <button class="bg-danger/20 hover:bg-danger/30 text-danger px-3 py-2 rounded-lg transition-all" title="Reset">
+                        <i class="fas fa-redo text-sm"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="text-sm text-muted">
+                    Step <span class="text-accent font-mono">3</span> of <span class="font-mono">12</span>
+                </div>
+                <button class="bg-panel hover:bg-muted/20 text-text px-3 py-2 rounded-lg transition-all">
+                    <i class="fas fa-cog text-sm"></i>
+                </button>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex overflow-hidden">
+            <!-- Left Panel - Code Editor -->
+            <!-- @COMPONENT: CodeEditor -->
+            <div class="w-1/2 bg-panel border-r border-muted/20 flex flex-col">
+                <div class="px-4 py-3 border-b border-muted/20 flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-text flex items-center space-x-2">
+                        <i class="fas fa-code text-accent"></i>
+                        <span>Code Editor</span>
+                    </h2>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-muted">main.py</span>
+                        <div class="w-2 h-2 bg-warning rounded-full animate-pulse"></div>
+                    </div>
+                </div>
+                
+                <!-- Monaco Editor Mockup -->
+                <div class="flex-1 p-4 font-mono text-sm relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-navy to-panel"></div>
+                    <div class="relative z-10">
+                        <!-- Line numbers and code with interactive overlays -->
+                        <div class="space-y-1">
+                            <div class="flex items-center group">
+                                <span class="text-muted w-8 text-right mr-4 select-none">1</span>
+                                <div class="flex-1 relative">
+                                    <span class="text-purple-400">def</span>
+                                    <span class="ml-2 text-warning hover:bg-warning/10 px-1 rounded cursor-pointer relative group" data-mock="true">
+                                        fibonacci
+                                        <!-- Thought bubble for function name -->
+                                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <div class="bg-accent text-white text-xs px-3 py-2 rounded-lg shadow-lg max-w-xs">
+                                                <div class="text-center font-medium">💡 Why "fibonacci"?</div>
+                                                <div class="text-center mt-1">Named after Leonardo Fibonacci - this function generates the famous sequence</div>
+                                                <div class="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
+                                                    <div class="w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-accent"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </span>
+                                    <span class="text-text">(</span>
+                                    <span class="text-success hover:bg-success/10 px-1 rounded cursor-pointer" data-mock="true">n</span>
+                                    <span class="text-text">):</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center group">
+                                <span class="text-muted w-8 text-right mr-4 select-none">2</span>
+                                <div class="flex-1 pl-4">
+                                    <span class="text-purple-400">if</span>
+                                    <span class="ml-2 text-success hover:bg-success/10 px-1 rounded cursor-pointer" data-mock="true">n</span>
+                                    <span class="ml-2 text-accent hover:bg-accent/10 px-1 rounded cursor-pointer relative group" data-mock="true">
+                                        <=
+                                        <!-- Operator explanation -->
+                                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <div class="bg-panel border border-accent/30 text-text text-xs px-3 py-2 rounded-lg shadow-lg">
+                                                <div class="font-medium text-accent">Less than or equal</div>
+                                                <div class="mt-1">Checks if n is 1 or smaller - the base case</div>
+                                            </div>
+                                        </div>
+                                    </span>
+                                    <span class="ml-2 text-orange-400">1</span>
+                                    <span class="text-text">:</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center group bg-accent/10 border-l-4 border-accent">
+                                <span class="text-muted w-8 text-right mr-4 select-none">3</span>
+                                <div class="flex-1 pl-8 relative">
+                                    <span class="text-purple-400">return</span>
+                                    <span class="ml-2 text-success">n</span>
+                                    <!-- Current execution indicator -->
+                                    <div class="absolute -left-6 top-1/2 transform -translate-y-1/2">
+                                        <div class="w-3 h-3 bg-accent rounded-full animate-glow"></div>
+                                    </div>
+                                    <!-- Visual flow indicator -->
+                                    <div class="absolute left-full top-1/2 transform -translate-y-1/2 ml-4">
+                                        <div class="flex items-center space-x-2 bg-success/20 text-success px-3 py-1 rounded-full text-xs animate-pulse-slow">
+                                            <i class="fas fa-arrow-right"></i>
+                                            <span>Returns: 1</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <span class="text-muted w-8 text-right mr-4 select-none">4</span>
+                                <div class="flex-1 pl-4">
+                                    <span class="text-purple-400">return</span>
+                                    <span class="ml-2 text-warning hover:bg-warning/10 px-1 rounded cursor-pointer" data-mock="true">fibonacci</span>
+                                    <span class="text-text">(</span>
+                                    <span class="text-success">n</span>
+                                    <span class="text-accent">-</span>
+                                    <span class="text-orange-400">1</span>
+                                    <span class="text-text">) + </span>
+                                    <span class="text-warning">fibonacci</span>
+                                    <span class="text-text">(</span>
+                                    <span class="text-success">n</span>
+                                    <span class="text-accent">-</span>
+                                    <span class="text-orange-400">2</span>
+                                    <span class="text-text">)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center mt-4">
+                                <span class="text-muted w-8 text-right mr-4 select-none">6</span>
+                                <div class="flex-1">
+                                    <span class="text-muted"># Test the function</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center">
+                                <span class="text-muted w-8 text-right mr-4 select-none">7</span>
+                                <div class="flex-1">
+                                    <span class="text-success">result</span>
+                                    <span class="text-accent ml-2">=</span>
+                                    <span class="ml-2 text-warning">fibonacci</span>
+                                    <span class="text-text">(</span>
+                                    <span class="text-orange-400">5</span>
+                                    <span class="text-text">)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Timeline Scrubber -->
+                <div class="border-t border-muted/20 p-4">
+                    <div class="flex items-center space-x-4">
+                        <span class="text-xs text-muted">Timeline</span>
+                        <div class="flex-1 relative">
+                            <div class="h-2 bg-muted/20 rounded-full">
+                                <div class="h-full w-1/4 bg-gradient-to-r from-accent to-purple-600 rounded-full relative">
+                                    <div class="absolute right-0 top-1/2 transform -translate-y-1/2 w-4 h-4 bg-white border-2 border-accent rounded-full shadow-lg cursor-pointer"></div>
+                                </div>
+                            </div>
+                            <!-- Step markers -->
+                            <div class="absolute top-0 left-0 w-full h-full flex justify-between">
+                                <div class="w-1 h-full bg-success/50 rounded-full" title="Function Entry"></div>
+                                <div class="w-1 h-full bg-warning/50 rounded-full" title="Base Case Check"></div>
+                                <div class="w-1 h-full bg-accent rounded-full" title="Current Step"></div>
+                                <div class="w-1 h-full bg-muted/30 rounded-full" title="Future Step"></div>
+                            </div>
+                        </div>
+                        <button class="bg-panel hover:bg-muted/20 text-text px-3 py-1 rounded text-xs transition-all">
+                            <i class="fas fa-play mr-1"></i>Auto
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: CodeEditor -->
+
+            <!-- Right Panel - Visualization -->
+            <div class="w-1/2 flex flex-col">
+                <!-- Top Right - AI Assistant -->
+                <!-- @COMPONENT: AIAssistant -->
+                <div class="h-1/3 bg-panel border-b border-muted/20 flex flex-col">
+                    <div class="px-4 py-3 border-b border-muted/20 flex items-center justify-between">
+                        <h2 class="text-sm font-semibold text-text flex items-center space-x-2">
+                            <div class="w-4 h-4 bg-gradient-to-r from-accent to-purple-600 rounded-full animate-pulse"></div>
+                            <span>AI Code Storyteller</span>
+                        </h2>
+                        <button class="text-muted hover:text-text transition-colors">
+                            <i class="fas fa-expand-alt text-xs"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex-1 p-4 overflow-y-auto">
+                        <div class="space-y-4">
+                            <!-- Current explanation -->
+                            <div class="bg-accent/10 border border-accent/30 rounded-lg p-4 relative">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                                        <i class="fas fa-brain text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-accent mb-2">Current Step Analysis</div>
+                                        <p class="text-sm text-text leading-relaxed" data-mock="true">
+                                            We've hit the base case! When <code class="bg-accent/20 text-accent px-1 rounded">n ≤ 1</code>, 
+                                            the function simply returns <code class="bg-success/20 text-success px-1 rounded">n</code>. 
+                                            This prevents infinite recursion and gives us our building blocks.
+                                        </p>
+                                        <div class="mt-3 flex items-center space-x-2 text-xs">
+                                            <span class="bg-success/20 text-success px-2 py-1 rounded-full">Base Case</span>
+                                            <span class="bg-warning/20 text-warning px-2 py-1 rounded-full">Recursion Stop</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Decision reasoning -->
+                            <div class="bg-panel border border-muted/30 rounded-lg p-4">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-warning rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                                        <i class="fas fa-lightbulb text-white text-xs"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="text-sm font-medium text-warning mb-2">Why This Design?</div>
+                                        <p class="text-sm text-muted leading-relaxed" data-mock="true">
+                                            The programmer chose <code class="bg-muted/30 text-text px-1 rounded">n ≤ 1</code> instead of 
+                                            just <code class="bg-muted/30 text-text px-1 rounded">n == 0</code> to handle both fibonacci(0) = 0 
+                                            and fibonacci(1) = 1 elegantly in one condition.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Quick actions -->
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-muted/10 hover:bg-muted/20 text-text text-xs py-2 px-3 rounded-lg transition-all">
+                                    <i class="fas fa-question-circle mr-1"></i>
+                                    Why this approach?
+                                </button>
+                                <button class="flex-1 bg-muted/10 hover:bg-muted/20 text-text text-xs py-2 px-3 rounded-lg transition-all">
+                                    <i class="fas fa-bug mr-1"></i>
+                                    Potential issues?
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: AIAssistant -->
+
+                <!-- Middle Right - Variables & Stack -->
+                <div class="h-1/3 flex">
+                    <!-- Variables Panel -->
+                    <!-- @COMPONENT: VariablesPanel -->
+                    <div class="w-1/2 bg-navy border-r border-muted/20 flex flex-col">
+                        <div class="px-4 py-3 border-b border-muted/20 flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-text flex items-center space-x-2">
+                                <i class="fas fa-layer-group text-success"></i>
+                                <span>Variables</span>
+                            </h3>
+                            <span class="text-xs text-muted">Frame: fibonacci(1)</span>
+                        </div>
+                        
+                        <div class="flex-1 p-4 overflow-y-auto">
+                            <div class="space-y-2">
+                                <!-- Local variables -->
+                                <div class="text-xs text-muted mb-2">LOCALS</div>
+                                <div class="bg-panel border border-success/30 rounded-lg p-3">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-2 h-2 bg-success rounded-full animate-pulse"></div>
+                                            <span class="text-sm font-mono text-success" data-mock="true">n</span>
+                                        </div>
+                                        <div class="text-sm font-mono text-orange-400" data-mock="true">1</div>
+                                    </div>
+                                    <div class="text-xs text-muted mt-1">int • Changed on entry</div>
+                                </div>
+                                
+                                <!-- Visual evolution trace -->
+                                <div class="bg-muted/5 rounded-lg p-3 border border-dashed border-muted/30">
+                                    <div class="text-xs text-muted mb-2">EVOLUTION TRACE</div>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-xs font-mono bg-muted/20 px-2 py-1 rounded">5</span>
+                                        <i class="fas fa-arrow-right text-muted text-xs"></i>
+                                        <span class="text-xs font-mono bg-warning/20 px-2 py-1 rounded">4</span>
+                                        <i class="fas fa-arrow-right text-muted text-xs"></i>
+                                        <span class="text-xs font-mono bg-accent/20 px-2 py-1 rounded text-accent">1</span>
+                                    </div>
+                                    <div class="text-xs text-muted mt-1">Parameter inheritance chain</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: VariablesPanel -->
+
+                    <!-- Call Stack Panel -->
+                    <!-- @COMPONENT: CallStack -->
+                    <div class="w-1/2 bg-navy flex flex-col">
+                        <div class="px-4 py-3 border-b border-muted/20 flex items-center justify-between">
+                            <h3 class="text-sm font-semibold text-text flex items-center space-x-2">
+                                <i class="fas fa-layer-group text-warning"></i>
+                                <span>Call Stack</span>
+                            </h3>
+                            <span class="text-xs text-muted">Depth: 3</span>
+                        </div>
+                        
+                        <div class="flex-1 p-4 overflow-y-auto">
+                            <div class="space-y-2">
+                                <!-- Current frame -->
+                                <div class="bg-accent/10 border border-accent/30 rounded-lg p-3 relative">
+                                    <div class="absolute -left-1 top-1/2 transform -translate-y-1/2 w-2 h-8 bg-accent rounded-r-full"></div>
+                                    <div class="text-sm font-mono text-accent" data-mock="true">fibonacci(1)</div>
+                                    <div class="text-xs text-muted">main.py:3 • Active</div>
+                                    <div class="flex items-center space-x-2 mt-2">
+                                        <div class="w-1 h-1 bg-accent rounded-full"></div>
+                                        <span class="text-xs text-muted">Base case reached</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Parent frames -->
+                                <div class="bg-panel border border-muted/30 rounded-lg p-3 opacity-80">
+                                    <div class="text-sm font-mono text-warning" data-mock="true">fibonacci(3)</div>
+                                    <div class="text-xs text-muted">main.py:4 • Waiting</div>
+                                    <div class="flex items-center space-x-2 mt-1">
+                                        <div class="w-1 h-1 bg-warning rounded-full"></div>
+                                        <span class="text-xs text-muted">Needs fib(2) + fib(1)</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="bg-panel border border-muted/30 rounded-lg p-3 opacity-60">
+                                    <div class="text-sm font-mono text-success" data-mock="true">fibonacci(5)</div>
+                                    <div class="text-xs text-muted">main.py:4 • Waiting</div>
+                                    <div class="flex items-center space-x-2 mt-1">
+                                        <div class="w-1 h-1 bg-success rounded-full"></div>
+                                        <span class="text-xs text-muted">Original call</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: CallStack -->
+                </div>
+
+                <!-- Bottom Right - Heap Visualization -->
+                <!-- @COMPONENT: HeapVisualization -->
+                <div class="h-1/3 bg-panel border-t border-muted/20 flex flex-col">
+                    <div class="px-4 py-3 border-b border-muted/20 flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-text flex items-center space-x-2">
+                            <i class="fas fa-project-diagram text-purple-400"></i>
+                            <span>Memory Landscape</span>
+                        </h3>
+                        <div class="flex items-center space-x-2">
+                            <button class="text-muted hover:text-text transition-colors text-xs">
+                                <i class="fas fa-search-plus"></i>
+                            </button>
+                            <button class="text-muted hover:text-text transition-colors text-xs">
+                                <i class="fas fa-expand-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 p-4 relative overflow-hidden">
+                        <!-- Background grid -->
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, #565f89 1px, transparent 1px); background-size: 20px 20px;"></div>
+                        
+                        <!-- Memory objects visualization -->
+                        <div class="relative z-10 h-full">
+                            <!-- Function objects -->
+                            <div class="absolute top-4 left-4">
+                                <div class="bg-warning/20 border-2 border-warning/50 rounded-xl p-4 relative">
+                                    <div class="text-sm font-mono text-warning mb-2" data-mock="true">fibonacci</div>
+                                    <div class="text-xs text-muted">Function Object</div>
+                                    <div class="w-2 h-2 bg-warning rounded-full absolute -top-1 -right-1 animate-pulse"></div>
+                                    
+                                    <!-- Connection lines to call instances -->
+                                    <svg class="absolute top-full left-1/2 w-32 h-16" style="overflow: visible;">
+                                        <defs>
+                                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                                                <polygon points="0 0, 10 3.5, 0 7" fill="#7c3aed" />
+                                            </marker>
+                                        </defs>
+                                        <path d="M 0 0 Q 64 32 128 64" stroke="#7c3aed" stroke-width="2" fill="none" marker-end="url(#arrowhead)" stroke-dasharray="5,5" class="animate-pulse" />
+                                    </svg>
+                                </div>
+                            </div>
+                            
+                            <!-- Current execution frame -->
+                            <div class="absolute top-20 right-8">
+                                <div class="bg-accent/20 border-2 border-accent rounded-xl p-4 animate-glow">
+                                    <div class="text-sm font-mono text-accent mb-2" data-mock="true">Frame: n=1</div>
+                                    <div class="text-xs text-muted">Execution Context</div>
+                                    <div class="mt-2 space-y-1">
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-1 h-1 bg-success rounded-full"></div>
+                                            <span class="text-xs text-success" data-mock="true">n: 1</span>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-1 h-1 bg-warning rounded-full animate-pulse"></div>
+                                            <span class="text-xs text-warning" data-mock="true">return: pending</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Memory metaphor -->
+                            <div class="absolute bottom-8 left-8">
+                                <div class="bg-success/10 border border-success/30 rounded-xl p-4">
+                                    <div class="text-sm text-success mb-2 flex items-center space-x-2">
+                                        <i class="fas fa-tree"></i>
+                                        <span>Recursion Tree</span>
+                                    </div>
+                                    <div class="text-xs text-muted">Building solutions from leaves up</div>
+                                    <div class="mt-2 font-mono text-xs">
+                                        <div class="text-muted">fib(5)</div>
+                                        <div class="pl-4 text-muted">├─ fib(4)</div>
+                                        <div class="pl-8 text-muted">├─ fib(3)</div>
+                                        <div class="pl-12 text-accent">└─ fib(1) ← Here!</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Creative visual metaphors -->
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                                <div class="text-6xl opacity-10 text-accent animate-bounce-gentle">
+                                    <i class="fas fa-seedling"></i>
+                                </div>
+                                <div class="text-xs text-center text-muted mt-2">Growing solutions</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: HeapVisualization -->
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- Floating Code Insights -->
+    <!-- @COMPONENT: FloatingInsights -->
+    <div class="fixed top-20 right-4 space-y-2 z-50">
+        <!-- Pattern recognition insight -->
+        <div class="bg-gradient-to-r from-accent/20 to-purple-600/20 border border-accent/30 rounded-lg p-3 backdrop-blur-sm animate-pulse-slow">
+            <div class="flex items-center space-x-2 mb-1">
+                <i class="fas fa-pattern text-accent text-xs"></i>
+                <span class="text-xs font-medium text-accent">Pattern Detected</span>
+            </div>
+            <div class="text-xs text-text" data-mock="true">Divide & Conquer strategy</div>
+        </div>
+        
+        <!-- Performance insight -->
+        <div class="bg-gradient-to-r from-warning/20 to-orange-500/20 border border-warning/30 rounded-lg p-3 backdrop-blur-sm">
+            <div class="flex items-center space-x-2 mb-1">
+                <i class="fas fa-tachometer-alt text-warning text-xs"></i>
+                <span class="text-xs font-medium text-warning">Performance Note</span>
+            </div>
+            <div class="text-xs text-text" data-mock="true">O(2^n) - Consider memoization</div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: FloatingInsights -->
+
+    <script>
+        // TODO: Implement Monaco Editor integration
+        // TODO: Implement real-time code analysis
+        // TODO: Implement AI explanation generation
+        // TODO: Implement interactive debugging controls
+        
+        (function() {
+            // Basic interactivity for demonstration
+            document.addEventListener('DOMContentLoaded', function() {
+                // Simulate code highlighting on hover
+                const codeElements = document.querySelectorAll('[data-mock="true"]');
+                codeElements.forEach(element => {
+                    element.addEventListener('mouseenter', function() {
+                        this.style.backgroundColor = 'rgba(124, 58, 237, 0.1)';
+                    });
+                    element.addEventListener('mouseleave', function() {
+                        this.style.backgroundColor = '';
+                    });
+                });
+                
+                // Simulate execution controls
+                const runButton = document.querySelector('button');
+                if (runButton) {
+                    runButton.addEventListener('click', function() {
+                        // TODO: Implement actual execution logic
+                        console.log('Code execution simulation');
+                    });
+                }
+                
+                // Animate the timeline
+                setInterval(() => {
+                    const glowElements = document.querySelectorAll('.animate-glow');
+                    glowElements.forEach(el => {
+                        el.style.transform = 'scale(1.02)';
+                        setTimeout(() => {
+                            el.style.transform = 'scale(1)';
+                        }, 1000);
+                    });
+                }, 3000);
+            });
+        })();
+    </script>
+</body>
+</html>
