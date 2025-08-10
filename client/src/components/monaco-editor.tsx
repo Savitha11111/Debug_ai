@@ -22,9 +22,10 @@ export default function MonacoEditor({
   useEffect(() => {
     if (!editorRef.current) return;
 
-    // Disable workers completely to prevent errors
+    // Configure Monaco environment to prevent worker conflicts
     (window as any).MonacoEnvironment = {
-      getWorker: () => null
+      getWorker: () => null,
+      getWorkerUrl: () => null
     };
 
     // Create editor

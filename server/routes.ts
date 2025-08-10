@@ -44,6 +44,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Standard AI explain endpoint (for compatibility)
+  app.post("/api/explain", async (req, res) => {
+    try {
+      const cohereApiKey = process.env.COHERE_API_KEY;
+      
+      if (cohereApiKey) {
+        // Use Cohere for advanced explanations
+        const aiService = new CohereAIService(cohereApiKey);
+        const result = await aiService.explainAlgorithm(req.body);
+        res.json(result);
+      } else {
+        // Fallback to existing AI service
+        const query = aiQuerySchema.parse(req.body);
+        const response = await aiService.getExplanation(query);
+        res.json(response);
+      }
+    } catch (error) {
+      console.error("AI explanation error:", error);
+      res.status(500).json({ 
+        error: "Failed to generate explanation",
+        explanation: "AI explanation service is temporarily unavailable. You can still use the debugger to step through your code!",
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Enhanced AI Assistant API with Cohere integration
   app.post("/api/ai/explain", async (req, res) => {
     try {
