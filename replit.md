@@ -21,6 +21,14 @@ The Advanced DSA Visualizer is a comprehensive platform that makes any code inst
 - **✅ Code Cleanup**: Removed unused component files and imports
 - **✅ Cohere API Integration**: Successfully configured API key for AI explanations
 
+### Docker Containerization (August 10, 2025) ✅ COMPLETED
+- **✅ Docker Configuration**: Complete Dockerfile with multi-stage build process
+- **✅ Docker Compose**: Orchestration setup for easy deployment and development
+- **✅ Environment Setup**: Cohere API key integrated directly in container configuration
+- **✅ Production Build**: Optimized build process with Vite frontend and Express backend
+- **✅ Port Configuration**: Standardized on port 5000 with proper host binding (0.0.0.0)
+- **✅ AI Service Activation**: Enabled real Cohere API functionality replacing fallback explanations
+
 ### Confirmed Working Features
 - **✅ Python Execution Tracer**: Successfully traces algorithm execution step-by-step
 - **✅ AI Explanations**: Cohere API integration providing intelligent code explanations
@@ -111,3 +119,32 @@ Implements a macOS-inspired design system with:
 - **Neon Database**: Serverless PostgreSQL for when persistent storage is implemented
 - **Google Fonts**: Inter font family for typography
 - **CDN Resources**: Pyodide runtime, Monaco Editor assets
+- **Cohere API**: AI-powered explanations with production API key: cYmP8nanqG8SqvMlojLGm0vGRetFhb0zdFTjjeOL
+
+## Docker Deployment
+
+### Container Architecture
+The application is fully containerized with Docker for production deployment:
+
+- **Base Image**: Node.js 18 Alpine for lightweight, secure containers
+- **Build Process**: Multi-stage build optimizing dependencies and frontend compilation
+- **Port Configuration**: Standardized on port 5000 with 0.0.0.0 binding for external access
+- **Environment**: Production-ready with embedded Cohere API key
+- **Volume Management**: Stateless design requiring no persistent volumes
+
+### Deployment Commands
+```bash
+# Build and run with Docker
+docker build -t dsa-visualizer .
+docker run -p 5000:5000 dsa-visualizer
+
+# Alternative: Docker Compose
+docker-compose up -d
+```
+
+### Production Features
+- **Optimized Build**: Vite production build with asset optimization
+- **Single Server**: Express serves both API and static frontend assets
+- **AI Integration**: Full Cohere API functionality enabled for real-time explanations
+- **Error Handling**: Comprehensive fallback systems for robust operation
+- **Security**: Alpine base image with production-only dependencies

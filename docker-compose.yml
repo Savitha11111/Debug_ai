@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  dsa-visualizer:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - COHERE_API_KEY=cYmP8nanqG8SqvMlojLGm0vGRetFhb0zdFTjjeOL
+    restart: unless-stopped
+    container_name: dsa-visualizer-app

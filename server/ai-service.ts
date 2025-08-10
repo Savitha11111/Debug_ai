@@ -11,11 +11,6 @@ export class AIService {
 
   async getExplanation(query: AIQuery): Promise<AIResponse> {
     try {
-      // For now, provide rule-based explanations since we don't have Cohere API key
-      return this.getFallbackExplanation(query);
-      
-      // Uncomment below when API key is available
-      /*
       if (!this.apiKey) {
         return this.getFallbackExplanation(query);
       }
@@ -49,7 +44,6 @@ export class AIService {
         suggestions: this.generateSuggestions(query),
         relatedConcepts: this.extractRelatedConcepts(query)
       };
-      */
     } catch (error) {
       console.error('AI service error:', error);
       return this.getFallbackExplanation(query);
